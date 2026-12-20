@@ -1,0 +1,154 @@
+/* =========================================================
+   «دليل طيبة الذكي» — floating guide (shared by every view)
+   Always bottom-right: the start corner in Arabic/Urdu, the usual chat corner in LTR languages,
+   and away from the hero text column in every direction.
+   ========================================================= */
+.taibah { position: fixed; z-index: 240; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); right: 22px; }
+
+.taibah__fab {
+  position: relative; width: 62px; height: 62px; border-radius: 50%;
+  display: grid; place-items: center; color: #fbf6ea;
+  background: radial-gradient(circle at 30% 25%, #2a6c52, var(--logo-green) 60%, #0f3326);
+  box-shadow: 0 16px 34px -12px rgba(10, 30, 22, .7), inset 0 1px 0 rgba(255, 255, 255, .18);
+  border: 2px solid rgba(214, 163, 46, .85);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.taibah__fab:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 20px 40px -12px rgba(10, 30, 22, .75), 0 0 0 6px rgba(214, 163, 46, .16); }
+.taibah__fab:focus-visible { outline: 3px solid var(--gold-300); outline-offset: 3px; border-radius: 50%; }
+.taibah__fab > svg, .taibah__close-ic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--ease), opacity .3s; }
+.taibah__fab > svg path:last-child { fill: var(--gold-300); stroke: var(--gold-300); stroke-width: .8; }
+.taibah__close-ic { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: rotate(-90deg); transition: transform .4s var(--ease), opacity .3s; }
+.taibah__close-ic svg { width: 24px; height: 24px; stroke-width: 2; }
+.taibah.is-open .taibah__fab > svg { opacity: 0; transform: rotate(90deg) scale(.6); }
+.taibah.is-open .taibah__close-ic { opacity: 1; transform: none; }
+.taibah__ring { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--gold-400); opacity: 0; pointer-events: none; }
+html.is-ready .taibah:not(.is-open) .taibah__ring { animation: taibahPing 2.8s var(--ease) 1.2s 3; }
+@keyframes taibahPing { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.55); opacity: 0; } }
+
+.taibah__hint {
+  position: absolute; bottom: 15px; right: 74px; width: max-content; max-width: calc(100vw - 110px);
+  display: flex; align-items: center; gap: 6px; padding: 6px 28px 6px 12px; border-radius: 14px 14px 5px 14px; cursor: pointer;
+  font-size: .82rem; font-weight: 600; line-height: 1.5; white-space: nowrap;
+  background: var(--surface); color: var(--ink); border: 1px solid color-mix(in srgb, var(--gold-400) 45%, var(--line)); box-shadow: var(--shadow-md);
+  opacity: 0; visibility: hidden; transform: translateX(10px) scale(.94); transform-origin: right bottom; pointer-events: none;
+  transition: opacity .45s var(--ease), transform .45s var(--ease), visibility 0s linear .45s;
+}
+[dir="rtl"] .taibah__hint { padding: 6px 12px 6px 28px; }
+.taibah__hint::after {   /* little tail pointing at the button */
+  content: ""; position: absolute; right: -5px; bottom: 10px; width: 9px; height: 9px; transform: rotate(45deg);
+  background: var(--surface); border-top: 1px solid color-mix(in srgb, var(--gold-400) 45%, var(--line)); border-right: 1px solid color-mix(in srgb, var(--gold-400) 45%, var(--line));
+}
+.taibah__hint-k { display: flex; flex: none; }
+.taibah__hint-k svg { width: 13px; height: 13px; fill: var(--gold-400); stroke: none; }
+.taibah__hint-x {
+  position: absolute; top: 50%; margin-top: -10px; left: 5px; width: 20px; height: 20px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink-mute); cursor: pointer;
+}
+[dir="ltr"] .taibah__hint-x { left: auto; right: 5px; }
+.taibah__hint-x:hover { background: var(--surface-2); color: var(--ink); }
+.taibah__hint-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.taibah.show-hint .taibah__hint { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: 0s; }
+.taibah.is-open .taibah__hint { display: none; }
+
+/* ---------- panel ---------- */
+.taibah__panel {
+  position: absolute; bottom: 78px; right: 0;
+  width: min(392px, calc(100vw - 32px)); height: min(610px, calc(100svh - var(--nav-h) - 120px));
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 26px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .55), var(--shadow-md);
+  opacity: 0; transform: translateY(14px) scale(.96); transform-origin: bottom right;
+  transition: opacity .26s var(--ease), transform .32s var(--ease);
+}
+.taibah__panel.is-open { opacity: 1; transform: none; }
+
+.taibah__head {
+  display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; color: #fbf6ea; position: relative;
+  background: radial-gradient(140% 160% at 0% 0%, #23664c, var(--logo-green) 55%, #0f3326);
+}
+.taibah__head::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 3px;
+  background: repeating-linear-gradient(90deg, var(--logo-brick) 0 18px, transparent 18px 24px, var(--logo-gold) 24px 30px, transparent 30px 36px);
+  opacity: .9;
+}
+.taibah__avatar { width: 44px; height: 48px; flex-shrink: 0; padding: 3px 5px; border-radius: 999px 999px 10px 10px; background: #f7f3ea; display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(214, 163, 46, .6); }
+.taibah__avatar img { width: 100%; height: 100%; object-fit: contain; }
+.taibah__who { flex: 1; min-width: 0; }
+.taibah__who h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; line-height: var(--lh-head); }
+.taibah__role { margin: 0; font-size: .76rem; color: rgba(251, 246, 234, .75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[lang="ur"] .taibah__who h2 { font-size: 1.05rem; }
+.taibah__icon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; color: #fbf6ea; transition: background-color .25s; }
+.taibah__icon:hover { background: rgba(255, 255, 255, .14); }
+.taibah__icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.taibah__note { margin: 0; display: flex; align-items: center; gap: 8px; padding: 9px 16px; font-size: .76rem; color: var(--ink-soft); background: var(--gold-soft); border-bottom: 1px solid var(--line); }
+.taibah__note svg { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; }
+
+.taibah__log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; }
+.taibah__msg { display: flex; }
+.taibah__msg--user { justify-content: flex-end; }
+.taibah__bubble { max-width: 88%; padding: 11px 14px; border-radius: 18px; font-size: .93rem; line-height: 1.75; animation: rise .35s var(--ease) both; }
+:root[lang="ur"] .taibah__bubble { line-height: 2.2; }
+.taibah__msg--bot .taibah__bubble { background: var(--surface-2); border: 1px solid var(--line); border-start-start-radius: 6px; }
+.taibah__msg--user .taibah__bubble { background: var(--logo-green); color: #fbf6ea; border-start-end-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-theme="dark"] .taibah__msg--user .taibah__bubble { background: #2a6c52; }
+.taibah__bubble p { margin: 0; }
+.taibah__bubble p + p, .taibah__bubble ul + p { margin-top: 8px; }
+.taibah__bubble ul { margin: 6px 0 0; padding-inline-start: 20px; }
+.taibah__bubble li::marker { color: var(--brick); }
+.taibah__title { display: block; margin-bottom: 4px; font-size: 1rem; color: var(--ink); }
+.taibah__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.taibah__act {
+  padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; text-align: start;
+  background: var(--gold-fill); color: var(--gold-ink); transition: transform .25s var(--ease), filter .25s;
+}
+.taibah__act:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.taibah__act--soft { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
+.taibah__act--soft:hover { border-color: var(--gold); color: var(--gold); }
+a.taibah__act { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+a.taibah__act::after { content: "↗"; font-size: .85em; opacity: .75; }
+.taibah__act--ask { background: var(--green-soft); color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 25%, transparent); font-weight: 500; }
+.taibah__act--ask:hover { border-color: var(--green); color: var(--green); }
+.taibah__more { margin-top: 10px !important; font-size: .8rem; color: var(--ink-mute); }
+.taibah__more + .taibah__acts { margin-top: 6px; }
+.taibah__small { margin-top: 8px !important; font-size: .78rem; line-height: 1.6; color: var(--ink-mute); }
+.taibah__typing .taibah__bubble { display: flex; gap: 5px; padding: 14px 16px; }
+.taibah__typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-mute); animation: taibahDot 1s ease-in-out infinite; }
+.taibah__typing i:nth-child(2) { animation-delay: .15s; }
+.taibah__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes taibahDot { 50% { transform: translateY(-4px); opacity: .5; } }
+
+.taibah__chips { display: flex; gap: 6px; padding: 8px 14px 4px; overflow-x: auto; scrollbar-width: none; }
+.taibah__chips::-webkit-scrollbar { display: none; }
+.taibah__chip { flex-shrink: 0; padding: 7px 12px; border-radius: 999px; font-size: .8rem; color: var(--green); background: var(--green-soft); border: 1px solid color-mix(in srgb, var(--green) 25%, transparent); transition: background-color .25s; }
+.taibah__chip:hover { background: color-mix(in srgb, var(--green) 20%, transparent); }
+
+.taibah__form { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }
+.taibah__input {
+  flex: 1; min-width: 0; height: 46px; padding: 0 16px; border-radius: 999px;
+  background: var(--bg); border: 1px solid var(--line-strong); color: var(--ink); font-size: .95rem;
+  transition: border-color .25s, box-shadow .25s;
+}
+.taibah__input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.taibah__send { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--gold-fill); color: var(--gold-ink); transition: transform .25s var(--ease); }
+.taibah__send:hover { transform: scale(1.06); }
+.taibah__send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .taibah__send svg { transform: scaleX(-1); }
+
+/* keep clear of the museum dialog */
+body.modal-open .taibah { opacity: 0; pointer-events: none; }
+
+/* phones: the panel becomes a bottom sheet */
+@media (max-width: 560px) {
+  .taibah { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 16px; }
+  .taibah__fab { width: 56px; height: 56px; }
+  /* phones: the bubble sits above the button so it never covers other floating buttons */
+  .taibah__hint { right: 0; bottom: 66px; max-width: calc(100vw - 40px); transform: translateY(8px) scale(.94); }
+  .taibah__hint::after { right: 23px; bottom: -5px; transform: rotate(135deg); }
+  .taibah__panel {
+    position: fixed; left: 0; right: 0; bottom: 0; width: 100%;
+    height: min(88svh, 720px); border-radius: 24px 24px 0 0; transform-origin: bottom center;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .taibah.is-open .taibah__fab { opacity: 0; pointer-events: none; }
+}

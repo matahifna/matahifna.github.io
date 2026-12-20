@@ -1,0 +1,124 @@
+/* =========================================================
+   متاحفنا تنطق بهويتنا — design tokens
+   Base: the earlier ivory / beige / near-black palette.
+   Support colours from the logo: green #174B37, mustard #D6A32E, brick #C85B3C.
+   ========================================================= */
+:root {
+  /* brand (from the logo) */
+  --logo-green: #174b37;
+  --logo-gold: #d6a32e;
+  --logo-brick: #c85b3c;
+  --logo-ivory: #f7f2e7;
+
+  /* fixed scales (same in both themes) */
+  --green-900: #0f3326;
+  --green-800: #174b37;
+  --green-700: #1d5c44;
+  --green-500: #2e8b62;
+  --gold-600: #a7791d;
+  --gold-500: #c0902a;
+  --gold-400: #d6a32e;
+  --gold-300: #e6c56f;
+  --dome-a: #3a9b70;
+  --dome-b: #1f6b4b;
+  --hero-bg: radial-gradient(120% 90% at 50% 0%, #fbf7ee 0%, #f3ead8 55%, #e9dcc3 100%);
+
+  /* light theme — ivory & beige with near-black ink */
+  --bg: #f7f2e8;
+  --bg-alt: #efe6d4;
+  --surface: #fffdf8;
+  --surface-2: #f6efe1;
+  --ink: #1c1a16;
+  --ink-soft: #4d4a42;
+  --ink-mute: #7d776a;
+  --line: rgba(28, 26, 22, .12);
+  --line-strong: rgba(28, 26, 22, .22);
+  --green: #174b37;
+  --green-soft: rgba(23, 75, 55, .1);
+  --gold: #a7791d;             /* text-safe mustard on ivory */
+  --gold-fill: #d6a32e;        /* buttons & highlights */
+  --gold-ink: #1c1a16;         /* text on gold fills */
+  --gold-soft: rgba(214, 163, 46, .16);
+  --brick: #c85b3c;
+  --brick-soft: rgba(200, 91, 60, .12);
+  --accent: var(--green);
+  --accent-ink: #fffaf0;
+  --danger: #b4432f;
+  --danger-soft: rgba(180, 67, 47, .1);
+  --ok: #2e7d5b;
+  --shadow-sm: 0 2px 8px rgba(36, 30, 18, .06);
+  --shadow-md: 0 14px 40px -18px rgba(36, 30, 18, .28);
+  --shadow-lg: 0 40px 90px -40px rgba(20, 24, 18, .45);
+  --nav-bg: rgba(247, 242, 232, .82);
+  --pattern: rgba(167, 121, 29, .13);
+  --hero-veil: linear-gradient(180deg, rgba(14, 12, 9, .55) 0%, rgba(14, 12, 9, .35) 35%, rgba(14, 12, 9, .78) 100%);
+
+
+  /* type: set per language by [lang] below */
+  --font-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --font-display: "Amiri", "IBM Plex Sans Arabic", "Traditional Arabic", serif;
+  --lh-body: 1.8;
+  --lh-head: 1.25;
+
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  --nav-h: 76px;
+  color-scheme: light;
+}
+
+/* dark theme — deep, warm night tones from the earlier design, logo colours glowing softly */
+:root[data-theme="dark"] {
+  --bg: #0d1512;
+  --bg-alt: #111c18;
+  --surface: #14211d;
+  --surface-2: #192a25;
+  --ink: #f1eadb;
+  --ink-soft: #c9c1ae;
+  --ink-mute: #8f978f;
+  --line: rgba(241, 234, 219, .1);
+  --line-strong: rgba(241, 234, 219, .2);
+  --green: #5cae86;
+  --green-soft: rgba(92, 174, 134, .14);
+  --gold: #e2b54e;
+  --gold-fill: #e0b04a;
+  --gold-ink: #15130d;
+  --gold-soft: rgba(224, 176, 74, .15);
+  --brick: #e0805f;
+  --brick-soft: rgba(224, 128, 95, .14);
+  --accent: #e0b04a;
+  --accent-ink: #10201b;
+  --danger: #ec8c76;
+  --danger-soft: rgba(236, 140, 118, .12);
+  --ok: #6fcf9f;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, .3);
+  --shadow-md: 0 18px 44px -20px rgba(0, 0, 0, .7);
+  --shadow-lg: 0 40px 90px -40px rgba(0, 0, 0, .85);
+  --nav-bg: rgba(13, 21, 18, .8);
+  --pattern: rgba(226, 181, 78, .08);
+  --hero-veil: linear-gradient(180deg, rgba(6, 10, 8, .7) 0%, rgba(6, 10, 8, .45) 35%, rgba(6, 10, 8, .9) 100%);
+  --hero-bg: radial-gradient(120% 90% at 50% 0%, #17302a 0%, #0f211c 50%, #0a1411 100%);
+  --dome-a: #3fbf86;
+  --dome-b: #1c7a52;
+  color-scheme: dark;
+}
+
+/* per-language type */
+:root[lang="en"], :root[lang="fr"], :root[lang="es"] {
+  --font-body: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Amiri", Georgia, serif;
+  --lh-body: 1.7;
+}
+:root[lang="ur"] {
+  --font-body: "Noto Nastaliq Urdu", "IBM Plex Sans Arabic", serif;
+  --font-display: "Noto Nastaliq Urdu", serif;
+  --lh-body: 2.25;
+  --lh-head: 1.9;
+}
+:root[lang="zh"] {
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Noto Serif SC", "Songti SC", serif;
+  --lh-body: 1.85;
+  --lh-head: 1.35;
+}

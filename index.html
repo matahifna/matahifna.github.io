@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>متاحفنا تنطق بهويتنا</title>
+  <meta name="description" content="«متاحفنا تنطق بهويتنا» مبادرة ثقافية وتفاعلية للتعريف بمتاحف المدينة المنورة وإرثها الحضاري، بست لغات.">
+  <meta name="claude:search" content="موقع مبادرة «متاحفنا تنطق بهويتنا» للتعريف بمتاحف المدينة المنورة، بست لغات ووضعين فاتح وداكن. يتصفح الزائر الصفحة الرئيسية وأهداف المبادرة، ويفتح خريطة تفاعلية للمتاحف مع أفلامها التعريفية، ويسأل مرشدًا رقميًا عن محتوى الموقع. A cultural-heritage website for Madinah museums with an interactive map and a site guide chat.">
+  <link rel="artifact-thumbnail" href="assets/img/hero-madinah.jpg">
+  <meta name="theme-color" content="#f7f2e8">
+  <script>
+    // Apply the saved theme and language before first paint (no flash).
+    (function () {
+      var d = document.documentElement, t = null, l = null;
+      try {
+        t = localStorage.getItem('mt-theme') || localStorage.getItem('irth-theme');
+        l = localStorage.getItem('mt-lang') || localStorage.getItem('irth-lang');
+      } catch (e) {}
+      var q = /[?&]lang=([a-z]{2})/.exec(location.search); if (q) l = q[1];
+      if (!t) t = d.getAttribute('data-theme');
+      if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      d.setAttribute('data-theme', t);
+      var rtl = { ar: 1, ur: 1 }, ok = { ar: 1, en: 1, fr: 1, es: 1, ur: 1, zh: 1 };
+      if (l && ok[l]) { d.lang = l; d.dir = rtl[l] ? 'rtl' : 'ltr'; }
+      if (l && ok[l] && l !== 'ar') {
+        d.className += ' i18n-pending';
+        setTimeout(function () { d.className = d.className.replace(' i18n-pending', ''); }, 2500);
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/img/hero-madinah.jpg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/tickets.css">
+  <link rel="stylesheet" href="css/thanks.css">
+  <link rel="stylesheet" href="css/sources.css">
+  <link rel="stylesheet" href="css/assistant.css">
+<link rel="stylesheet" href="css/challenge.css">
+  <link rel="icon" type="image/png" href="assets/brand/favicon.png">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">تخطَّ إلى المحتوى</a>
+
+  <!-- ============ TOP BAR (shared by every section) ============ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner container">
+      <div class="pop menu">
+        <button class="tool-btn menu__btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel" aria-label="قائمة أقسام الموقع" data-i18n-aria="menuAria">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/></svg>
+        </button>
+        <div class="pop__panel menu__panel" id="menuPanel" hidden>
+          <p class="pop__title" data-i18n="menuTitle">أقسام الموقع</p>
+          <ul class="menu__list" id="menuList" role="menu" aria-label="أقسام الموقع" data-i18n-aria="menuTitle"></ul>
+        </div>
+      </div>
+
+      <a class="brand" href="#/" aria-label="الصفحة الرئيسية — متاحفنا تنطق بهويتنا" data-i18n-aria="homeAria">
+        <span class="brand__logo"><img src="assets/brand/logo-mark.jpg" width="220" height="294" alt=""></span>
+        <span class="brand__text">
+          <strong data-i18n="brand">متاحفنا تنطق بهويتنا</strong>
+          <small data-i18n="brandSub">مبادرة ثقافية · المدينة المنورة</small>
+        </span>
+      </a>
+
+      <div class="topbar__tools">
+        <div class="pop lang">
+          <button class="tool-btn lang__btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="langPanel" aria-label="اختيار اللغة" data-i18n-aria="langAria">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.9 5.8 3.9 9s-1.3 6.2-3.9 9c-2.6-2.8-3.9-5.8-3.9-9S9.4 5.8 12 3z"/></svg>
+            <span class="lang__current" id="langCurrent">العربية</span>
+            <svg class="lang__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+          </button>
+          <div class="pop__panel lang__panel" id="langPanel" hidden>
+            <p class="pop__title" data-i18n="langTitle">اختر اللغة</p>
+            <ul class="lang__list" id="langList" role="menu" aria-label="اختر اللغة" data-i18n-aria="langTitle"></ul>
+          </div>
+        </div>
+        <button class="tool-btn tool-btn--theme" id="themeBtn" type="button" aria-pressed="false" aria-label="تبديل الوضع الليلي والنهاري" data-i18n-aria="themeAria">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- =====================================================================
+         VIEW: HOME
+         ===================================================================== -->
+    <div class="view" data-view="home">
+      <!-- HERO -->
+      <section class="hero" id="top" aria-labelledby="heroTitle">
+        <div class="hero__media" aria-hidden="true"><img src="assets/img/hero-madinah.jpg" width="1280" height="576" alt="" fetchpriority="high"></div>
+        <div class="hero__veil" aria-hidden="true"></div>
+        <svg class="hero__pattern" aria-hidden="true">
+          <defs>
+            <pattern id="star8" width="84" height="84" patternUnits="userSpaceOnUse">
+              <g fill="none" stroke="currentColor" stroke-width="1">
+                <rect x="28" y="28" width="28" height="28"/>
+                <rect x="28" y="28" width="28" height="28" transform="rotate(45 42 42)"/>
+                <circle cx="42" cy="42" r="6"/>
+                <path d="M0 42h14M70 42h14M42 0v14M42 70v14"/>
+              </g>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#star8)"/>
+        </svg>
+
+        <div class="hero__inner container">
+          <div class="hero__copy">
+            <p class="hero__eyebrow rise" style="--d:.05s"><span class="dot" aria-hidden="true"></span><span data-i18n="heroEyebrow">مبادرة ثقافية · متاحف المدينة المنورة</span></p>
+            <h1 class="hero__title rise" id="heroTitle" style="--d:.15s" data-i18n="heroTitle">متاحفنا تنطق بهويتنا</h1>
+            <div class="frieze rise" style="--d:.25s" aria-hidden="true"><i></i><b></b><i></i></div>
+            <p class="hero__tagline rise" style="--d:.32s" data-i18n="heroTagline">رحلةٌ بين صفحات التاريخ، تنطق فيها المتاحف بحكايات المدينة، وتروي مقتنياتها قصة حضارةٍ وهوية.</p>
+            <p class="hero__text rise" style="--d:.4s" data-i18n="heroText">تعرّف على متاحف المدينة المنورة وما تحفظه من تاريخ وإرث حضاري، في تجربة رقمية تفاعلية بست لغات.</p>
+            <div class="hero__actions rise" style="--d:.5s">
+              <a href="#/map" class="btn btn--primary btn--lg">
+                <span data-i18n="heroCta">اكتشف متاحف المدينة</span>
+                <svg class="btn__icon flip-rtl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a href="#/home/about" class="btn btn--glass btn--lg" data-i18n="heroCta2">تعرّف على المبادرة</a>
+            </div>
+            <p class="hero__comp rise" style="--d:.6s">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="m8.8 13-1.3 7.5 4.5-2.5 4.5 2.5-1.3-7.5"/></svg>
+              <span><span data-i18n="compPrefix">ضمن مسابقة</span> <strong data-i18n="compName">مشروع ترسيخ القيم وتعزيز الهوية الوطنية</strong></span>
+            </p>
+          </div>
+
+          <figure class="plaque rise" style="--d:.3s">
+            <span class="plaque__frame" aria-hidden="true"></span>
+            <img src="assets/brand/logo-full.jpg" width="560" height="720" alt="شعار مبادرة متاحفنا تنطق بهويتنا" data-i18n-alt="logoAlt">
+          </figure>
+        </div>
+
+        <a href="#/home/about" class="scroll-cue" aria-label="مرّر للأسفل" data-i18n-aria="scrollAria"><span></span></a>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="about" id="about" aria-labelledby="aboutTitle">
+        <div class="container about__grid">
+          <div class="about__copy reveal">
+            <p class="eyebrow" data-i18n="aboutEyebrow">عن المبادرة</p>
+            <h2 class="section-title" id="aboutTitle" data-i18n="aboutTitle">حكاية تاريخ وهوية</h2>
+            <div class="frieze frieze--start" aria-hidden="true"><i></i><b></b><i></i></div>
+            <p class="about__text" data-i18n="aboutText"></p>
+            <dl class="facts">
+              <div class="fact">
+                <span class="fact__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5V10a6.5 6.5 0 0 1 13 0v10.5"/><path d="M3.5 20.5h17M9.5 20.5v-6a2.5 2.5 0 0 1 5 0v6"/></svg></span>
+                <dt data-i18n="factInitiative">المبادرة</dt><dd data-i18n="brand">متاحفنا تنطق بهويتنا</dd>
+              </div>
+              <div class="fact">
+                <span class="fact__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="m8.8 13-1.3 7.5 4.5-2.5 4.5 2.5-1.3-7.5"/></svg></span>
+                <dt data-i18n="factCompetition">المسابقة</dt><dd data-i18n="compName">مشروع ترسيخ القيم وتعزيز الهوية الوطنية</dd>
+              </div>
+              <div class="fact">
+                <span class="fact__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c3.5 2.4 7.5 2.4 11 0v-4.5M21.5 9.5V15"/></svg></span>
+                <dt data-i18n="factSchool">المدرسة</dt><dd data-i18n="schoolName">ثانوية الأمير عبدالمحسن بن عبدالعزيز</dd>
+              </div>
+              <div class="fact">
+                <span class="fact__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span>
+                <dt data-i18n="factScope">نطاق المبادرة</dt><dd data-i18n="scopeText">متاحف المدينة المنورة</dd>
+              </div>
+            </dl>
+          </div>
+
+          <figure class="arch-photo reveal" style="--d:.1s">
+            <div class="arch-photo__frame">
+              <img src="assets/img/heritage-madinah.jpg" width="1080" height="512" loading="lazy" alt="" data-i18n-alt="aboutImgAlt">
+            </div>
+            <figcaption data-i18n="aboutImgCaption"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- GOALS -->
+      <section class="goals" id="goals" aria-labelledby="goalsTitle">
+        <div class="container">
+          <header class="section-head section-head--center reveal">
+            <p class="eyebrow" data-i18n="goalsEyebrow">رسالتنا</p>
+            <h2 class="section-title" id="goalsTitle" data-i18n="goalsTitle">أهداف المبادرة</h2>
+            <p class="section-text" data-i18n="goalsText"></p>
+          </header>
+          <ol class="goals__grid">
+            <li class="goal reveal" style="--d:.02s">
+              <span class="goal__n" data-num="1">٠١</span>
+              <span class="goal__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M4.5 9.5h15M5.5 19h13M3.5 21h17"/><path d="M7 11.5V17M10.3 11.5V17M13.7 11.5V17M17 11.5V17"/></svg></span>
+              <h3 data-i18n="goal1"></h3>
+            </li>
+            <li class="goal reveal" style="--d:.08s">
+              <span class="goal__n" data-num="2">٠٢</span>
+              <span class="goal__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h9.5a2 2 0 0 1 0 4H16"/><path d="M8 4.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V8.5"/><path d="M6 6.5a2 2 0 1 1 4 0v1"/><path d="M9.5 11.5h5M9.5 14.5h5M9.5 17h3"/></svg></span>
+              <h3 data-i18n="goal2"></h3>
+            </li>
+            <li class="goal reveal" style="--d:.14s">
+              <span class="goal__n" data-num="3">٠٣</span>
+              <span class="goal__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M8.5 21h7"/><path d="M12 12c-1.2-2.6-3.6-3.8-7-3.3 2.6.3 4.6 1.4 6 3.3"/><path d="M12 12c1.2-2.6 3.6-3.8 7-3.3-2.6.3-4.6 1.4-6 3.3"/><path d="M12 12c-.5-3.1-2.3-5.2-5.5-6.3 2.4 1.4 3.9 3.3 4.6 5.9"/><path d="M12 12c.5-3.1 2.3-5.2 5.5-6.3-2.4 1.4-3.9 3.3-4.6 5.9"/></svg></span>
+              <h3 data-i18n="goal3"></h3>
+            </li>
+            <li class="goal reveal" style="--d:.02s">
+              <span class="goal__n" data-num="4">٠٤</span>
+              <span class="goal__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8.5 21h7"/><path d="M12 5.5h6.3l2 2-2 2H12"/><path d="M12 11.5H5.7l-2 2 2 2H12"/></svg></span>
+              <h3 data-i18n="goal4"></h3>
+            </li>
+            <li class="goal reveal" style="--d:.08s">
+              <span class="goal__n" data-num="5">٠٥</span>
+              <span class="goal__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M8.5 20h7M12 16v4"/><path d="m12 7.3.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/></svg></span>
+              <h3 data-i18n="goal5"></h3>
+            </li>
+            <li class="goal reveal" style="--d:.14s">
+              <span class="goal__n" data-num="6">٠٦</span>
+              <span class="goal__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-7"/><path d="M12 13c0-3.3-2.2-5.4-6-5.6 0 3.5 2.2 5.6 6 5.6z"/><path d="M12 11c0-3 2-5 5.6-5.3 0 3.4-2 5.3-5.6 5.3z"/><path d="M6 20h12"/></svg></span>
+              <h3 data-i18n="goal6"></h3>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- JOURNEY CTA -->
+      <section class="journey" id="journey-cta" aria-labelledby="jTitle">
+        <div class="container">
+          <div class="journey__card reveal">
+            <svg class="journey__pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#star8)"/></svg>
+            <div class="journey__copy">
+              <p class="eyebrow eyebrow--light" data-i18n="jEyebrow">الخريطة التفاعلية</p>
+              <h2 class="journey__title" id="jTitle" data-i18n="jTitle">رحلتك تبدأ من هنا</h2>
+              <p class="journey__text" data-i18n="jText"></p>
+              <a href="#/map" class="btn btn--primary btn--lg">
+                <span data-i18n="jCta">ابدأ رحلة الاستكشاف</span>
+                <svg class="btn__icon flip-rtl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <div class="journey__now">
+                <p data-i18n="jNow">متاحف متاحة الآن على الخريطة</p>
+                <ul class="j-chips" id="homeMuseums"></ul>
+                <small data-i18n="jMore"></small>
+              </div>
+            </div>
+
+            <!-- decorative line art (domes, minarets, arch) — not a map -->
+            <svg class="journey__art" viewBox="0 0 520 460" aria-hidden="true">
+              <g class="ja-frame">
+                <path d="M70 450V200Q70 70 260 30Q450 70 450 200V450"/>
+                <path d="M96 450V206Q96 96 260 60Q424 96 424 206V450"/>
+              </g>
+              <g class="ja-brick"><path d="M84 440V214M436 440V214"/></g>
+              <path class="ja-diamond" d="M260 8l12 12-12 12-12-12z"/>
+              <g class="ja-line">
+                <path d="M110 450h300"/>
+                <path d="M150 450V372h220v78"/>
+                <path d="M196 372v-34h128v34"/>
+                <path d="M206 338q-2-56 54-74q56 18 54 74"/>
+                <path d="M260 264v-26"/>
+                <path d="M128 450V286M140 450V286M124 330h20M128 286l6-24 6 24"/>
+                <path d="M380 450V286M392 450V286M376 330h20M380 286l6-24 6 24"/>
+                <path d="M170 450v-40q0-14 14-14t14 14v40M224 450v-40q0-14 14-14t14 14v40M268 450v-40q0-14 14-14t14 14v40M322 450v-40q0-14 14-14t14 14v40"/>
+              </g>
+              <path class="ja-dome" d="M208 337q-1-52 52-70q53 18 52 70z"/>
+              <path class="ja-gold" d="M266 236a6 6 0 1 1-6-7 4.6 4.6 0 1 0 6 7z"/>
+              <g class="ja-stars"><circle cx="150" cy="140" r="2"/><circle cx="372" cy="120" r="2.4"/><circle cx="330" cy="190" r="1.6"/><circle cx="190" cy="200" r="1.6"/></g>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         VIEW: INTERACTIVE MAP — built by js/map.js (Leaflet + the site's own OpenStreetMap basemap)
+         from data/museums.js, data/videos.js and data/basemap.js
+         ===================================================================== -->
+    <div class="view view--page view--map" data-view="map" hidden>
+      <section class="mp" id="map" aria-labelledby="mpTitle">
+        <div class="container">
+          <header class="mp-head mp-rise">
+            <p class="eyebrow" data-i18n="mapEyebrow">متاحف المدينة المنورة</p>
+            <h1 class="mp-title" id="mpTitle" data-i18n="mapTitle">الخريطة التفاعلية</h1>
+            <div class="frieze frieze--start" aria-hidden="true"><i></i><b></b><i></i></div>
+            <p class="mp-lead" data-i18n="mapText">اضغط على أي متحف في الخريطة لتعرف عنه أكثر.</p>
+          </header>
+
+          <div class="mp-layout">
+            <div class="mp-frame mp-rise" style="--d:.1s">
+              <div class="mp-map" id="mpMap" dir="ltr" role="region" aria-label="الخريطة التفاعلية" data-i18n-aria="mapTitle"></div>
+              <button type="button" class="mp-fit" id="mpFit" aria-label="عرض جميع المتاحف" data-i18n-aria="mapShowAll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.2"/></svg><span data-i18n="mapShowAll">عرض جميع المتاحف</span></button>
+              <div class="mp-status" id="mpStatus" role="status" hidden></div>
+            </div>
+
+            <aside class="mp-side mp-rise" style="--d:.18s" aria-labelledby="mpListTitle">
+              <h2 class="mp-side__title" id="mpListTitle" data-i18n="mapListTitle">المتاحف على الخريطة</h2>
+              <ol class="mp-list" id="mpList"></ol>
+              <p class="mp-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-i18n="mapCoordsNote">مواقع المتاحف من منصة «روح المدينة» الرسمية.</span></p>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         VIEW: TICKET BOOKING — built by js/tickets.js from data/tickets.js
+         (official booking links, kept exactly as supplied by the team)
+         ===================================================================== -->
+    <div class="view view--page view--tickets" data-view="tickets" hidden>
+      <div id="ticketsRoot"></div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW: READING CHALLENGE «تحدي القراءة» — built by js/challenge.js from data/challenge.js
+         (settings in challenge/config.js; server code and setup in server/)
+         ===================================================================== -->
+    <div class="view view--page view--quiz" data-view="quiz" hidden>
+      <div id="challengeRoot" dir="rtl" lang="ar"></div>
+    </div>
+    <!-- =====================================================================
+         VIEW: THANKS & ACKNOWLEDGEMENTS — built by js/thanks.js from data/thanks.js
+         only while this view is open (participants' names appear nowhere else)
+         ===================================================================== -->
+    <div class="view view--page view--thanks" data-view="thanks" hidden>
+      <div id="thanksRoot"></div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW: SOURCES & REFERENCES — built by js/sources.js from data/sources.js
+         (links are kept exactly as supplied by the team)
+         ===================================================================== -->
+    <div class="view view--page view--sources" data-view="sources" hidden>
+      <div id="sourcesRoot"></div>
+    </div>
+  </main>
+
+  <!-- ============ FOOTER (shared) ============ -->
+  <footer class="site-footer">
+    <div class="site-footer__band" aria-hidden="true"></div>
+    <div class="container site-footer__grid">
+      <div class="site-footer__brand">
+        <span class="site-footer__logo"><img src="assets/brand/logo-full.jpg" width="560" height="720" loading="lazy" alt="شعار مبادرة متاحفنا تنطق بهويتنا" data-i18n-alt="logoAlt"></span>
+        <div>
+          <strong data-i18n="brand">متاحفنا تنطق بهويتنا</strong>
+          <p data-i18n="footerAbout"></p>
+        </div>
+      </div>
+      <nav class="site-footer__col" aria-labelledby="fSecTitle">
+        <h2 id="fSecTitle" data-i18n="footerSections">أقسام الموقع</h2>
+        <ul class="site-footer__links" id="footerLinks"></ul>
+      </nav>
+      <div class="site-footer__col">
+        <h2 data-i18n="footerProject">عن المشروع</h2>
+        <dl class="site-footer__facts">
+          <div><dt data-i18n="factCompetition">المسابقة</dt><dd data-i18n="compName">مشروع ترسيخ القيم وتعزيز الهوية الوطنية</dd></div>
+          <div><dt data-i18n="factSchool">المدرسة</dt><dd data-i18n="schoolName">ثانوية الأمير عبدالمحسن بن عبدالعزيز</dd></div>
+          <div><dt data-i18n="factScope">نطاق المبادرة</dt><dd data-i18n="scopeText">متاحف المدينة المنورة</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="container site-footer__bottom">
+      <p class="site-footer__line" data-i18n="footerLine">مبادرة متاحفنا تنطق بهويتنا — مشروع ترسيخ القيم وتعزيز الهوية الوطنية</p>
+      <p class="site-footer__rights" id="footerRights"></p>
+      <button type="button" class="site-footer__top" id="backTop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
+        <span data-i18n="backTop">العودة إلى الأعلى</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ============ MUSEUM CARD (map) ============ -->
+  <div class="mc" id="mcard" hidden>
+    <div class="mc__backdrop" data-close></div>
+    <article class="mc__card" role="dialog" aria-modal="true" aria-labelledby="mcTitle" tabindex="-1">
+      <header class="mc__head">
+        <span class="mc__icon" id="mcIcon" aria-hidden="true"></span>
+        <div class="mc__titles">
+          <p class="mc__kicker" id="mcKicker"></p>
+          <h2 class="mc__title" id="mcTitle"></h2>
+          <p class="mc__orig" id="mcOrig" lang="ar" dir="rtl" hidden></p>
+        </div>
+        <button type="button" class="mc__close" data-close aria-label="إغلاق" data-i18n-aria="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </header>
+      <div class="mc__body" id="mcBody">
+        <section class="mc__media-wrap" aria-labelledby="mcVideoLabel">
+          <p class="mc__label" id="mcVideoLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="m16 10.2 5-2.7v9l-5-2.7"/></svg><span data-i18n="cardVideo">الفيديو التعريفي</span><span class="mc__lang" id="mcLang"></span></p>
+          <div class="mc__media" id="mcMedia">
+            <video id="mcVideo" controls playsinline preload="none"></video>
+            <div class="mc__soon" id="mcSoon" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="m16 10.2 5-2.7v9l-5-2.7"/></svg>
+              <strong data-i18n="videoSoon">الفيديو التعريفي قريبًا</strong>
+              <span data-i18n="videoSoonText">سيُضاف الفيديو بهذه اللغة قريبًا.</span>
+            </div>
+          </div>
+        </section>
+        <p class="mc__desc" id="mcDesc"></p>
+        <div class="mc__facts">
+          <section class="mc__fact">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span data-i18n="cardHours">أوقات العمل</span></h3>
+            <ul id="mcHours"></ul>
+          </section>
+          <section class="mc__fact">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg><span data-i18n="cardPrice">سعر التذكرة</span></h3>
+            <ul id="mcPrice"></ul>
+          </section>
+        </div>
+        <a class="btn btn--primary btn--block mc__maps" id="mcMaps" target="_blank" rel="noopener noreferrer">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-i18n="openMaps">الموقع على خرائط Google</span>
+        </a>
+      </div>
+      <footer class="mc__nav">
+        <button type="button" class="mc__step" id="mcPrev">
+          <svg class="flip-rtl" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          <span><small data-i18n="prevMuseum">المتحف السابق</small><strong id="mcPrevName"></strong></span>
+        </button>
+        <button type="button" class="mc__step mc__step--next" id="mcNext">
+          <span><small data-i18n="nextMuseum">المتحف التالي</small><strong id="mcNextName"></strong></span>
+          <svg class="flip-rtl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </footer>
+    </article>
+  </div>
+
+  <div class="notice" id="notice" role="status" aria-live="polite" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+    <p></p>
+  </div>
+
+  <!-- data → translations → core → shell → sections → global assistant -->
+  <script src="data/sections.js"></script>
+  <script src="data/museums.js"></script>
+  <script src="data/videos.js"></script>
+  <script src="i18n/ar.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/map.js"></script>
+  <script src="data/tickets.js"></script>
+  <script src="js/tickets.js"></script>
+  <script src="data/thanks.js"></script>
+  <script src="js/thanks.js"></script>
+  <script src="data/sources.js"></script>
+  <script src="js/sources.js"></script>
+  <script src="data/assistant-kb.js"></script>
+  <script src="js/assistant.js"></script>
+  <script src="challenge/config.js"></script>
+  <script src="data/challenge.js"></script>
+  <script src="js/challenge-score.js"></script>
+  <script src="js/challenge.js"></script>
+</body>
+</html>
