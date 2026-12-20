@@ -9,8 +9,8 @@
    • passScore / minCoverage: the pass rule (60 / 100 and at least 85% of the text read). The server has its
      own copy in its secrets (PASS_SCORE, MIN_COVERAGE) — the server's values are the ones that count. */
 window.CHALLENGE_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://lxfgihgaowjafojymiyl.supabase.co',
+  supabaseAnonKey: 'sb_publishable_QHS3Kp3r9rMFQckRsb1uOw_Zdhoy1iL',
   functionName: 'reading-challenge',
   passScore: 60,
   minCoverage: 0.85,

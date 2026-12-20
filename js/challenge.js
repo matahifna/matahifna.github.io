@@ -224,17 +224,17 @@
     if (!ONLINE) body = `<p class="rc-board__empty">لوحة الأبطال العامة مشتركة بين جميع الزوار، وتبدأ بالعمل بعد ربط قاعدة البيانات السحابية للمسابقة. لا نعرض أي نتائج تجريبية أو وهمية.</p>`;
     else if (rows === undefined) body = `<p class="rc-board__empty">جاري تحميل لوحة الأبطال…</p>`;
     else if (rows === null) body = `<p class="rc-board__empty">تعذّر تحميل لوحة الأبطال الآن. سنحاول مجددًا تلقائيًا.</p>`;
-    else if (!rows.length) body = `<p class="rc-board__empty">لا يوجد أبطال بعد — كن أول من يُكمل المراحل الست!</p>`;
+    else if (!rows.length) body = `<p class="rc-board__empty">لا يوجد متسابقون بعد — كن أول من يجتاز مرحلة ويتصدّر اللوحة!</p>`;
     else body = `<ol class="rc-board__list">${rows.map((r, i) => `
       <li class="rc-board__row rc-board__row--${i + 1}">
         <span class="rc-board__rank">${i < 3 ? svg(I.trophy) : ''}<b>${i + 1}</b></span>
         <span class="rc-board__name"><bdi>${esc(r.name)}</bdi></span>
         <span class="rc-board__pts"><b>${r.total}</b><small>/ 600</small></span>
-        <span class="rc-board__meta">${svg(I.medal)}${r.badges} · ${esc(fmtDur(r.duration_seconds))}</span>
+        <span class="rc-board__meta">${svg(I.medal)}${r.badges} / 6${r.completed_at ? ' · أكمل التحدي' : ''}</span>
       </li>`).join('')}</ol>`;
     return `<section class="rc-board" aria-labelledby="rcBoardT">
       <header class="rc-board__head"><span class="rc-board__icon">${svg(I.trophy)}</span><div><h2 id="rcBoardT">أبطال تحدي القراءة</h2>
-      <p>أفضل خمسة متسابقين أكملوا المراحل الست. الترتيب: أعلى مجموع نقاط، ثم الأقل زمنًا في إكمال المراحل، ثم الأسبق في الإكمال.</p></div></header>
+      <p>أفضل خمسة متسابقين بمجموع النقاط، حتى لو اجتاز مرحلة واحدة. الترتيب: الأعلى نقاطًا، وعند التساوي الأسبق في الوصول إلى مجموعه.</p></div></header>
       ${body}</section>`;
   }
 
