@@ -21,11 +21,11 @@
 
     // the six students, in the order given by the team
     team: [
-      Object.assign({ ar: 'إبراهيم لفاروقي', ur: 'ابراہیم لفاروقی', zh: '易卜拉欣·勒法鲁基' }, lat('Ibrahim Lfarouqi')),
+      Object.assign({ ar: 'إبراهيم الفاروقي', ur: 'ابراہیم الفاروقی', zh: '易卜拉欣·法鲁基' }, lat('Ibrahim Al-Farouqi')),
       Object.assign({ ar: 'البراء القرني',   ur: 'البراء القرنی',   zh: '巴拉·卡尔尼' },       lat('Al-Baraa Al-Qarni')),
       Object.assign({ ar: 'أنس صباغ',        ur: 'انس صباغ',        zh: '阿纳斯·萨巴格' },     lat('Anas Sabbagh')),
       Object.assign({ ar: 'علي الحسيني',     ur: 'علی الحسینی',     zh: '阿里·侯赛尼' },       lat('Ali Al-Husseini')),
-      Object.assign({ ar: 'أحمد عتيبي',      ur: 'احمد عتیبی',      zh: '艾哈迈德·奥泰比' },   lat('Ahmed Otaibi')),
+      Object.assign({ ar: 'أحمد العتيبي',    ur: 'احمد العتیبی',    zh: '艾哈迈德·奥泰比' },   lat('Ahmed Al-Otaibi')),
       Object.assign({ ar: 'أحمد العواجي',    ur: 'احمد العواجی',    zh: '艾哈迈德·阿瓦吉' },   lat('Ahmed Al-Awaji'))
     ],
 

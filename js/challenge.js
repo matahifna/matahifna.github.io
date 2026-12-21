@@ -1,9 +1,11 @@
-/* «تحدي القراءة» — the reading challenge (#/quiz). Arabic UI (RTL) whatever the site language, because the
-   six texts are Arabic.
+/* «تحدي القراءة» — the reading challenge (#/quiz), in the six site languages.
+   The page follows the site language (words in i18n/challenge.js), and so does the text to read: the contestant
+   reads the stage text in the language they chose (data/challenge.js holds each text in six languages), and the
+   recording is scored in that language. Changing the language stops a recording in progress.
    Two modes, chosen by challenge/config.js:
-   • CONNECTED (supabaseUrl set): the recording is sent to the server function, which transcribes it (Whisper),
-     scores it with the same engine (js/challenge-score.js), saves the best result, awards badges once and
-     feeds the shared leaderboard. The browser never decides a score.
+   • CONNECTED (supabaseUrl set): the recording is sent to the server function with its language; the server
+     transcribes it (Whisper), scores it with the same engine (js/challenge-score.js), saves the best result,
+     awards badges once and feeds the shared leaderboard. The browser never decides a score.
    • PRACTICE (default until the server is set up): the browser's own speech recognition (Chrome, Edge, Safari)
      transcribes the reading on this device; progress stays on this device and never reaches the leaderboard.
    The final videos are made on the contestant's device: the stage's silent clip + their best recording. */
@@ -16,8 +18,36 @@
   const ONLINE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const STAGES = C.stages, BADGES = C.badges, TOTAL = STAGES.length;
-  const ORD = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة'];
   const reduce = !!App.reduceMotion;
+
+  /* ======================= language ======================= */
+  const L = () => (RS.LANGS || ['ar']).includes(App.lang()) ? App.lang() : 'ar';
+  const DICT = () => window.CHALLENGE_I18N || {};
+  const has = k => DICT().ar && DICT().ar[k] !== undefined;
+  function T(key, vars) {
+    let s = (DICT()[L()] || {})[key];
+    if (s === undefined) s = (DICT().ar || {})[key];
+    if (s === undefined) return key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  const ord = n => L() === 'ar' ? ((DICT().ar && DICT().ar.ord[n]) || String(n)) : String(n);
+  const loc = o => (o && typeof o === 'object' ? (o[L()] || o.en || o.ar) : o) || '';
+  const museumOf = id => (window.MUSEUMS || []).find(m => m.id === id);
+  const stageTitle = s => { const m = museumOf(s.museum); return m ? loc(m.name) : s.title; };
+  const stageText = (s, lang) => { lang = lang || L(); return lang === 'ar' ? s.text : ((s.t && s.t[lang]) || s.text); };
+  const champion = () => loc(C.champion);
+  const badgeName = b => loc(b.name);
+  const badgeNeed = b => T('need', { o: ord(b.n), m: stageTitle(STAGES[b.n - 1]) });
+  const brand = () => App.t('brand');
+  const langName = code => ((App.LANGS || []).find(x => x.code === code) || {}).name || code;
+  const dir = () => (App.dir ? App.dir() : 'rtl');
+  const LOCALE = { ar: 'ar-SA', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', ur: 'ur-PK', zh: 'zh-CN' };
+  const SR_LANG = { ar: 'ar-SA', en: 'en-US', fr: 'fr-FR', es: 'es-ES', ur: 'ur-PK', zh: 'zh-CN' };
+  const fontDisplay = l => l === 'ur' ? '"Noto Nastaliq Urdu", serif' : l === 'zh' ? '"Noto Serif SC", "Songti SC", serif' : '"Amiri", Georgia, serif';
+  const fontBody = l => l === 'ur' ? '"Noto Nastaliq Urdu", serif' : l === 'zh' ? '"Noto Sans SC", "Microsoft YaHei", sans-serif' : '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
+  const levelOf = res => res.levelKey ? RS.msg(res.levelKey, L()) : res.level;
+  const notesOf = res => res.noteKeys ? res.noteKeys.map(k => RS.msg(k, L())) : (res.notes || []);
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const svg = (p, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}>${p}</svg>`;
@@ -39,15 +69,16 @@
     print: '<path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>',
     key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
-    spark: '<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.2l-1.8-5.5-5.7-1.9L10.2 9z"/>'
+    spark: '<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.2l-1.8-5.5-5.7-1.9L10.2 9z"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.5 5.3 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.3-3.5-8.5s1.1-6 3.5-8.5z"/>'
   };
   const fmtClock = s => { s = Math.max(0, Math.floor(s)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   const fmtDur = sec => {
     if (sec == null) return '—';
     sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
-    return h ? `${h} س ${m} د` : m ? `${m} د ${s} ث` : `${s} ث`;
+    return h ? T('dur_h', { h, m }) : m ? T('dur_m', { m, s }) : T('dur_s', { s });
   };
-  const fmtDate = iso => { try { return new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso)); } catch (e) { return ''; } };
+  const fmtDate = iso => { try { return new Intl.DateTimeFormat(`${LOCALE[L()]}-u-nu-latn-ca-gregory`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso)); } catch (e) { return ''; } };
 
   /* ======================= tiny IndexedDB store for recordings ======================= */
   const IDB = (() => {
@@ -72,11 +103,11 @@
   const BAD = ['كلب', 'حمار', 'حيوان', 'غبي', 'تافه', 'زق', 'خرا', 'منيوك', 'شرموط', 'قحب', 'عاهر', 'لعن', 'كس', 'زب', 'طيز', 'fuck', 'shit', 'bitch', 'dick', 'porn', 'sex', 'nazi', 'admin', 'test123'];
   function checkName(raw) {
     const name = String(raw || '').replace(/\s+/g, ' ').trim();
-    if (name.length < 2) return { error: 'اكتب اسمك (حرفان على الأقل).' };
-    if (name.length > 30) return { error: 'الاسم طويل؛ اكتبه في 30 حرفًا على الأكثر.' };
-    if (!/^[\p{L}\p{M} .'\-]+$/u.test(name)) return { error: 'استخدم الحروف فقط في الاسم، دون أرقام أو رموز أو روابط.' };
+    if (name.length < 2) return { error: T('n_short') };
+    if (name.length > 30) return { error: T('n_long') };
+    if (!/^[\p{L}\p{M} .'\-]+$/u.test(name)) return { error: T('n_chars') };
     const flat = RS.normWord(name.replace(/\s+/g, ''));
-    if (BAD.some(b => flat.includes(RS.normWord(b)))) return { error: 'يرجى كتابة اسم مناسب.' };
+    if (BAD.some(b => flat.includes(RS.normWord(b)))) return { error: T('n_bad') };
     return { name };
   }
 
@@ -95,9 +126,9 @@
     async load() { return this.read(); },
     async submit(n, rec) {
       const s = this.read(), st = STAGES[n - 1];
-      const result = RS.score({ text: st.text, heard: rec.heard, confidence: rec.confidence, duration: rec.duration, passScore: CFG.passScore, minCoverage: CFG.minCoverage });
+      const result = RS.score({ text: stageText(st, rec.lang), heard: rec.heard, confidence: rec.confidence, duration: rec.duration, lang: rec.lang, passScore: CFG.passScore, minCoverage: CFG.minCoverage });
       const r = s.results[n] || { best: null, passed: false, passedAt: null, attempts: [] };
-      r.attempts.push({ total: result.total, passed: result.passed, at: new Date().toISOString() });
+      r.attempts.push({ total: result.total, passed: result.passed, at: new Date().toISOString(), lang: rec.lang });
       const improved = !r.best || result.total > r.best.total;
       if (improved) { r.best = result; if (rec.blob) await IDB.put('best-' + n, rec.blob); else await IDB.del('best-' + n); }
       let newBadge = null;
@@ -120,22 +151,29 @@
     async call(action, body) {
       const isForm = body instanceof FormData;
       if (isForm) body.append('action', action);
-      const r = await fetch(`${CFG.supabaseUrl}/functions/v1/${CFG.functionName}`, {
-        method: 'POST',
-        headers: Object.assign(authHeaders(), isForm ? {} : { 'Content-Type': 'application/json' }),
-        body: isForm ? body : JSON.stringify(Object.assign({ action }, body || {}))
-      });
+      let r;
+      try {
+        r = await fetch(`${CFG.supabaseUrl}/functions/v1/${CFG.functionName}`, {
+          method: 'POST',
+          headers: Object.assign(authHeaders(), isForm ? {} : { 'Content-Type': 'application/json' }),
+          body: isForm ? body : JSON.stringify(Object.assign({ action }, body || {}))
+        });
+      } catch (x) { throw new Error(T('e_server')); }
       let j = null; try { j = await r.json(); } catch (e) {}
-      if (!r.ok || !j || j.error) { const e = new Error((j && j.error) || 'تعذر الاتصال بالخادم.'); e.status = r.status; throw e; }
+      if (!r.ok || !j || j.error) {
+        // the server answers with an error code; show it in the visitor's language
+        const e = new Error(j && j.code && has('err_' + j.code) ? T('err_' + j.code) : (j && j.error) || T('e_server'));
+        e.status = r.status; throw e;
+      }
       return j;
     },
     async start(name) { const j = await this.call('start', { name }); this.token = j.token; return j.state; },
     async load() { if (!this.token) return emptyState(); try { return (await this.call('state', { token: this.token })).state; } catch (e) { if (e.status === 401) { this.token = null; return emptyState(); } throw e; } },
     async resume(code) { const j = await this.call('state', { token: code }); this.token = code; return j.state; },
     async submit(n, rec) {
-      await IDB.put('pending-' + n, rec.blob);                    // never lose a recording to a dropped connection
+      await IDB.put('pending-' + n, { blob: rec.blob, lang: rec.lang });   // never lose a recording to a dropped connection
       const fd = new FormData();
-      fd.append('token', this.token); fd.append('stage', String(n)); fd.append('duration', String(rec.duration));
+      fd.append('token', this.token); fd.append('stage', String(n)); fd.append('duration', String(rec.duration)); fd.append('lang', rec.lang);
       fd.append('audio', rec.blob, 'reading.' + (rec.blob.type.includes('mp4') ? 'm4a' : rec.blob.type.includes('ogg') ? 'ogg' : 'webm'));
       const j = await this.call('attempt', fd);
       await IDB.del('pending-' + n);
@@ -172,20 +210,20 @@
   const nextStage = () => (STAGES.find(s => !(S.results[s.n] && S.results[s.n].passed)) || {}).n || null;
   function stageStatus(n) {
     const r = S.results[n];
-    if (r && r.passed) return { key: 'done', label: 'مكتملة' };
-    if (!unlocked(n)) return { key: 'locked', label: 'لم تبدأ' };
-    if (r && r.attempts && r.attempts.length) return { key: 'failed', label: 'لم يتم اجتيازها' };
-    return { key: 'current', label: 'قيد التنفيذ' };
+    if (r && r.passed) return { key: 'done', label: T('st_done') };
+    if (!unlocked(n)) return { key: 'locked', label: T('st_locked') };
+    if (r && r.attempts && r.attempts.length) return { key: 'failed', label: T('st_failed') };
+    return { key: 'current', label: T('st_current') };
   }
 
   /* ======================= small UI helpers ======================= */
   const modal = document.createElement('div');
-  modal.className = 'rc-modal'; modal.hidden = true; modal.dir = 'rtl'; modal.lang = 'ar';
+  modal.className = 'rc-modal'; modal.hidden = true;
   document.body.appendChild(modal);
   let lastFocus = null;
   function openModal(html, cls) {
     lastFocus = document.activeElement;
-    modal.className = 'rc-modal ' + (cls || '');
+    modal.className = 'rc-modal ' + (cls || ''); modal.dir = dir(); modal.lang = L();
     modal.innerHTML = `<div class="rc-modal__backdrop" data-act="close-modal"></div><div class="rc-modal__card" role="dialog" aria-modal="true">${html}</div>`;
     modal.hidden = false; document.body.classList.add('modal-open');
     requestAnimationFrame(() => { modal.classList.add('is-open'); const f = modal.querySelector('[autofocus]') || modal.querySelector('.rc-modal__acts button, input') || modal.querySelector('button'); if (f) f.focus(); });
@@ -198,10 +236,11 @@
   }
   modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-  const badgeImg = (n, cls) => { const b = BADGES[n - 1]; return `<img class="${cls || ''}" src="${esc(b.img)}" alt="${esc(b.name)}" width="200" height="200" loading="lazy">`; };
+  const badgeImg = (n, cls) => { const b = BADGES[n - 1]; return `<img class="${cls || ''}" src="${esc(b.img)}" alt="${esc(badgeName(b))}" width="200" height="200" loading="lazy">`; };
+  const closeX = () => `<button type="button" class="rc-modal__x" data-act="close-modal" aria-label="${esc(T('close'))}">${svg(I.x)}</button>`;
   const modeNote = () => ONLINE
-    ? `<p class="rc-mode rc-mode--on">${svg(I.check)}<span>التقييم يتم على الخادم بالذكاء الاصطناعي، والنتائج محفوظة في قاعدة بيانات مشتركة وتظهر للجميع في لوحة الأبطال.</span></p>`
-    : `<p class="rc-mode">${svg(I.spark)}<span><b>وضع التدريب على هذا الجهاز:</b> يقيّم المتصفح قراءتك بخدمة التعرّف على الكلام المدمجة فيه، ويحفظ تقدّمك على هذا الجهاز فقط. لوحة الأبطال المشتركة تعمل بعد ربط قاعدة البيانات.</span></p>`;
+    ? `<p class="rc-mode rc-mode--on">${svg(I.check)}<span>${T('modeOn')}</span></p>`
+    : `<p class="rc-mode">${svg(I.spark)}<span><b>${T('modeOffB')}</b> ${T('modeOff')}</span></p>`;
 
   /* ======================= screens ======================= */
   function heroArt() {
@@ -221,52 +260,51 @@
   function boardHtml() {
     const rows = ui.board;
     let body;
-    if (!ONLINE) body = `<p class="rc-board__empty">لوحة الأبطال العامة مشتركة بين جميع الزوار، وتبدأ بالعمل بعد ربط قاعدة البيانات السحابية للمسابقة. لا نعرض أي نتائج تجريبية أو وهمية.</p>`;
-    else if (rows === undefined) body = `<p class="rc-board__empty">جاري تحميل لوحة الأبطال…</p>`;
-    else if (rows === null) body = `<p class="rc-board__empty">تعذّر تحميل لوحة الأبطال الآن. سنحاول مجددًا تلقائيًا.</p>`;
-    else if (!rows.length) body = `<p class="rc-board__empty">لا يوجد متسابقون بعد — كن أول من يجتاز مرحلة ويتصدّر اللوحة!</p>`;
+    if (!ONLINE) body = `<p class="rc-board__empty">${T('boardOff')}</p>`;
+    else if (rows === undefined) body = `<p class="rc-board__empty">${T('boardLoading')}</p>`;
+    else if (rows === null) body = `<p class="rc-board__empty">${T('boardErr')}</p>`;
+    else if (!rows.length) body = `<p class="rc-board__empty">${T('boardEmpty')}</p>`;
     else body = `<ol class="rc-board__list">${rows.map((r, i) => `
       <li class="rc-board__row rc-board__row--${i + 1}">
         <span class="rc-board__rank">${i < 3 ? svg(I.trophy) : ''}<b>${i + 1}</b></span>
         <span class="rc-board__name"><bdi>${esc(r.name)}</bdi></span>
         <span class="rc-board__pts"><b>${r.total}</b><small>/ 600</small></span>
-        <span class="rc-board__meta">${svg(I.medal)}${r.badges} / 6${r.completed_at ? ' · أكمل التحدي' : ''}</span>
+        <span class="rc-board__meta">${svg(I.medal)}<bdi>${r.badges} / 6</bdi>${r.completed_at ? ` · ${T('boardDone')}` : ''}${r.lang ? ` · <span class="rc-board__lang" title="${esc(T('lastLang'))}">${esc(langName(r.lang))}</span>` : ''}</span>
       </li>`).join('')}</ol>`;
     return `<section class="rc-board" aria-labelledby="rcBoardT">
-      <header class="rc-board__head"><span class="rc-board__icon">${svg(I.trophy)}</span><div><h2 id="rcBoardT">أبطال تحدي القراءة</h2>
-      <p>أفضل خمسة متسابقين بمجموع النقاط، حتى لو اجتاز مرحلة واحدة. الترتيب: الأعلى نقاطًا، وعند التساوي الأسبق في الوصول إلى مجموعه.</p></div></header>
+      <header class="rc-board__head"><span class="rc-board__icon">${svg(I.trophy)}</span><div><h2 id="rcBoardT">${T('boardTitle')}</h2>
+      <p>${T('boardSub')}</p></div></header>
       ${body}</section>`;
   }
 
   function homeHtml() {
     const started = !!S.participant, n = nextStage();
+    const digits = L() === 'ar' ? ['١', '٢', '٣', '٤'] : ['1', '2', '3', '4'];
     return `<section class="rc rc--home">
       <div class="rc-hero">
         <div class="rc-hero__text">
-          <p class="rc-eyebrow">${svg(I.spark)}مسابقة تفاعلية من ست مراحل</p>
-          <h1 class="rc-title">${esc(C.title)}</h1>
-          <p class="rc-lead">اقرأ ستة نصوص عن متاحف المدينة المنورة بصوتك، ودَع الذكاء الاصطناعي يستمع إلى قراءتك ويقيّمها. اجمع النقاط والأوسمة، واحصل على ستة أفلام تعريفية بصوتك، ونافس على لوحة الأبطال.</p>
+          <p class="rc-eyebrow">${svg(I.spark)}${T('eyebrow')}</p>
+          <h1 class="rc-title">${esc(App.t('s_quiz'))}</h1>
+          <p class="rc-lead">${T('lead')}</p>
+          <p class="rc-langnote">${svg(I.globe)}<span>${T('langNote')}</span></p>
           <div class="rc-cta">
             ${started
-              ? `<button type="button" class="btn btn--primary" data-act="stages">${svg(I.play, 'btn__icon')}<span>${S.completedAt ? 'إنجازاتي' : n ? `أكمل التحدي — المرحلة ${ORD[n]}` : 'المراحل'}</span></button>`
-              : `<button type="button" class="btn btn--primary" data-act="begin">${svg(I.play, 'btn__icon')}<span>ابدأ التحدي</span></button>`}
-            <button type="button" class="btn btn--ghost" data-act="board">${svg(I.trophy, 'btn__icon')}<span>لوحة المتصدرين</span></button>
-            ${badgeCount() ? `<button type="button" class="btn btn--ghost" data-act="badges">${svg(I.medal, 'btn__icon')}<span>أوسمتي (${badgeCount()}/${TOTAL})</span></button>` : ''}
+              ? `<button type="button" class="btn btn--primary" data-act="stages">${svg(I.play, 'btn__icon')}<span>${S.completedAt ? T('myAch') : n ? T('cont', { o: ord(n) }) : T('stages')}</span></button>`
+              : `<button type="button" class="btn btn--primary" data-act="begin">${svg(I.play, 'btn__icon')}<span>${T('start')}</span></button>`}
+            <button type="button" class="btn btn--ghost" data-act="board">${svg(I.trophy, 'btn__icon')}<span>${T('board')}</span></button>
+            ${badgeCount() ? `<button type="button" class="btn btn--ghost" data-act="badges">${svg(I.medal, 'btn__icon')}<span>${T('myBadgesN', { n: badgeCount(), t: TOTAL })}</span></button>` : ''}
           </div>
           ${modeNote()}
         </div>
         ${heroArt()}
       </div>
       <ol class="rc-how">
-        <li><b>١</b><span>اكتب اسمك ووافق على تسجيل صوتك</span></li>
-        <li><b>٢</b><span>اقرأ نص المرحلة بصوت واضح</span></li>
-        <li><b>٣</b><span>احصل على درجتك من 100 ووسام المرحلة</span></li>
-        <li><b>٤</b><span>شاهد فيلم المتحف بصوتك ونزّله</span></li>
+        ${['how1', 'how2', 'how3', 'how4'].map((k, i) => `<li><b>${digits[i]}</b><span>${T(k)}</span></li>`).join('')}
       </ol>
       <div id="rcBoardWrap">${boardHtml()}</div>
-      ${ONLINE ? `<form class="rc-resume" data-form="resume"><label for="rcCode">${svg(I.key)}عندك رمز استعادة من جهاز آخر؟</label>
-        <div><input id="rcCode" name="code" dir="ltr" autocomplete="off" placeholder="الصق الرمز هنا"><button class="btn btn--ghost" type="submit">استعادة</button></div></form>` : ''}
-      ${started ? `<p class="rc-reset"><button type="button" class="rc-link" data-act="reset">بدء مشاركة جديدة باسم آخر</button></p>` : ''}
+      ${ONLINE ? `<form class="rc-resume" data-form="resume"><label for="rcCode">${svg(I.key)}${T('resumeLabel')}</label>
+        <div><input id="rcCode" name="code" dir="ltr" autocomplete="off" placeholder="${esc(T('resumePh'))}"><button class="btn btn--ghost" type="submit">${T('resumeBtn')}</button></div></form>` : ''}
+      ${started ? `<p class="rc-reset"><button type="button" class="rc-link" data-act="reset">${T('resetLink')}</button></p>` : ''}
     </section>`;
   }
 
@@ -274,108 +312,111 @@
     const p = passedCount(), n = nextStage();
     return `<section class="rc rc--stages">
       <header class="rc-top">
-        <div class="rc-top__who"><span class="rc-top__avatar">${svg(I.mic)}</span><div><small>المتسابق</small><b><bdi>${esc(S.participant.name)}</bdi></b></div></div>
-        <div class="rc-top__score"><small>النقاط</small><b>${points()}</b><span>/ 600</span></div>
+        <div class="rc-top__who"><span class="rc-top__avatar">${svg(I.mic)}</span><div><small>${T('contestant')}</small><b><bdi>${esc(S.participant.name)}</bdi></b></div></div>
+        <div class="rc-top__score"><small>${T('points')}</small><b>${points()}</b><span>/ 600</span></div>
         <div class="rc-top__acts">
-          <button type="button" class="btn btn--ghost btn--sm" data-act="badges">${svg(I.medal, 'btn__icon')}<span>أوسمتي ${badgeCount()}/${TOTAL}</span></button>
-          <button type="button" class="btn btn--ghost btn--sm" data-act="board">${svg(I.trophy, 'btn__icon')}<span>المتصدرون</span></button>
-          ${ONLINE ? `<button type="button" class="btn btn--ghost btn--sm" data-act="code">${svg(I.key, 'btn__icon')}<span>رمز الاستعادة</span></button>` : ''}
+          <button type="button" class="btn btn--ghost btn--sm" data-act="badges">${svg(I.medal, 'btn__icon')}<span>${T('myBadges')} ${badgeCount()}/${TOTAL}</span></button>
+          <button type="button" class="btn btn--ghost btn--sm" data-act="board">${svg(I.trophy, 'btn__icon')}<span>${T('leaders')}</span></button>
+          ${ONLINE ? `<button type="button" class="btn btn--ghost btn--sm" data-act="code">${svg(I.key, 'btn__icon')}<span>${T('codeBtn')}</span></button>` : ''}
         </div>
       </header>
-      <div class="rc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${p}" aria-label="المراحل المكتملة">
-        <span style="width:${(p / TOTAL) * 100}%"></span><b>${p} من ${TOTAL} مراحل</b></div>
-      ${S.completedAt ? `<div class="rc-champ-banner">${badgeImg(6)}<div><b>${esc(C.champion)}</b><span>أكملت المراحل الست! شاهد إنجازاتك وأفلامك.</span></div>
-        <button type="button" class="btn btn--primary" data-act="final">إنجازاتي</button></div>` : ''}
+      <div class="rc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${p}" aria-label="${esc(T('progressAria'))}">
+        <span style="width:${(p / TOTAL) * 100}%"></span><b>${T('progress', { p, t: TOTAL })}</b></div>
+      ${S.completedAt ? `<div class="rc-champ-banner">${badgeImg(6)}<div><b>${esc(champion())}</b><span>${T('champBanner')}</span></div>
+        <button type="button" class="btn btn--primary" data-act="final">${T('myAch')}</button></div>` : ''}
       <ol class="rc-path">
         ${STAGES.map(s => {
           const st = stageStatus(s.n), r = S.results[s.n], best = r && r.best;
-          const btn = st.key === 'locked' ? `<span class="rc-stage__lock">${svg(I.lock)}اجتز المرحلة ${ORD[s.n - 1]} أولًا</span>`
-            : `<button type="button" class="btn ${st.key === 'done' ? 'btn--ghost' : 'btn--primary'} btn--sm" data-act="open" data-n="${s.n}">${st.key === 'done' ? 'حسّن نتيجتك' : st.key === 'failed' ? 'أعد المحاولة' : 'ابدأ المرحلة'}</button>`;
+          const btn = st.key === 'locked' ? `<span class="rc-stage__lock">${svg(I.lock)}${T('passFirst', { o: ord(s.n - 1) })}</span>`
+            : `<button type="button" class="btn ${st.key === 'done' ? 'btn--ghost' : 'btn--primary'} btn--sm" data-act="open" data-n="${s.n}">${st.key === 'done' ? T('improve') : st.key === 'failed' ? T('retryStage') : T('startStage')}</button>`;
           return `<li class="rc-stage rc-stage--${st.key}${s.n === n ? ' is-next' : ''}">
             <span class="rc-stage__node">${st.key === 'done' ? svg(I.check) : st.key === 'locked' ? svg(I.lock) : `<b>${s.n}</b>`}</span>
             <article class="rc-stage__card">
               <img class="rc-stage__poster" src="${esc(s.poster)}" alt="" loading="lazy" width="960" height="400">
               <div class="rc-stage__body">
-                <p class="rc-stage__k">المرحلة ${ORD[s.n]} <span class="rc-chip rc-chip--${st.key}">${st.label}</span></p>
-                <h3>${esc(s.title)}</h3>
-                <p class="rc-stage__meta">${best ? `أفضل نتيجة: <b>${best.total}</b> / 100` : `${RS.words(s.text).length} كلمة`}</p>
+                <p class="rc-stage__k">${T('stageO', { o: ord(s.n) })} <span class="rc-chip rc-chip--${st.key}">${st.label}</span></p>
+                <h3>${esc(stageTitle(s))}</h3>
+                <p class="rc-stage__meta">${best ? T('best', { n: best.total }) : T('nWords', { n: RS.words(stageText(s)).length })}</p>
                 ${btn}
               </div>
-              <span class="rc-stage__badge${S.badges[s.n] ? ' is-earned' : ''}" title="${esc(BADGES[s.n - 1].name)}">${badgeImg(s.n)}</span>
+              <span class="rc-stage__badge${S.badges[s.n] ? ' is-earned' : ''}" title="${esc(badgeName(BADGES[s.n - 1]))}">${badgeImg(s.n)}</span>
             </article>
           </li>`;
         }).join('')}
       </ol>
-      <p class="rc-back-home"><button type="button" class="rc-link" data-act="home">العودة إلى صفحة التحدي</button></p>
+      <p class="rc-back-home"><button type="button" class="rc-link" data-act="home">${T('backHome')}</button></p>
     </section>`;
   }
 
   function resultHtml(res, n) {
     const r = S.results[n], best = r && r.best;
-    const parts = [['pron', 'صحة نطق الكلمات'], ['clarity', 'وضوح الصوت وجودة القراءة'], ['adherence', 'الالتزام بالنص'], ['fluency', 'الطلاقة وسلاسة القراءة']];
-    const kinds = { missed: 'لم تُقرأ', wrong: 'قُرئت بشكل مختلف', near: 'تحتاج وضوحًا' };
+    const parts = ['pron', 'clarity', 'adherence', 'fluency'];
     const deg = Math.round(res.total * 3.6);
     return `<section class="rc-result ${res.passed ? 'is-pass' : 'is-fail'}" aria-live="polite">
       <div class="rc-result__head">
-        <div class="rc-ring" style="--deg:${deg}deg"><b>${res.total}</b><small>من 100</small></div>
+        <div class="rc-ring" style="--deg:${deg}deg"><b>${res.total}</b><small>${T('of100')}</small></div>
         <div>
-          <p class="rc-result__state">${res.passed ? `${svg(I.check)} اجتزت المرحلة` : `لم تجتز المرحلة بعد`}</p>
-          <h3>قراءة ${esc(res.level)}</h3>
-          <p class="rc-result__sub">قرأت ${res.stats.coverage}% من النص · ${res.stats.wpm} كلمة في الدقيقة${best && best.total !== res.total ? ` · أفضل نتيجة لك هنا: <b>${best.total}</b>` : ''}</p>
-          ${!res.passed ? `<p class="rc-result__rule">شرط الاجتياز: ${CFG.passScore} من 100 على الأقل مع قراءة النص كاملًا.</p>` : ''}
+          <p class="rc-result__state">${res.passed ? `${svg(I.check)} ${T('passed')}` : T('notPassed')}</p>
+          <h3>${esc(T('readingLevel', { l: levelOf(res) }))}</h3>
+          <p class="rc-result__sub">${T('resSub', { c: res.stats.coverage, w: res.stats.wpm })}${best && best.total !== res.total ? ` · ${T('bestHere', { n: best.total })}` : ''}</p>
+          ${!res.passed ? `<p class="rc-result__rule">${T('rule', { s: CFG.passScore })}</p>` : ''}
         </div>
       </div>
-      <ul class="rc-bars">${parts.map(([k, l]) => `<li><span>${l}</span><b>${res.parts[k]} / ${res.max[k]}</b><i style="--w:${(res.parts[k] / res.max[k]) * 100}%"></i></li>`).join('')}</ul>
-      ${res.improve.length ? `<div class="rc-words"><h4>كلمات تحتاج إلى تحسين</h4><ul>${res.improve.map(w => `<li class="rc-word rc-word--${w.kind}" title="${esc(kinds[w.kind])}${w.heard ? ' — سُمعت: ' + esc(w.heard) : ''}">${esc(w.word)}</li>`).join('')}</ul>
-        <p class="rc-legend"><span class="rc-word rc-word--missed">لم تُقرأ</span><span class="rc-word rc-word--wrong">قُرئت بشكل مختلف</span><span class="rc-word rc-word--near">تحتاج وضوحًا</span></p></div>` : ''}
-      <ul class="rc-notes">${res.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="rc-honest">يعتمد التقييم على ما يتعرّف عليه نظام تحويل الكلام إلى نص: يحكم على قراءة كل كلمة وصحتها، ولا يقيس مخارج الحروف بدقة. اختلاف اللهجة لا يُحتسب خطأً ما دامت الكلمة صحيحة ومفهومة.</p>
+      <ul class="rc-bars">${parts.map(k => `<li><span>${T('p_' + k)}</span><b>${res.parts[k]} / ${res.max[k]}</b><i style="--w:${(res.parts[k] / res.max[k]) * 100}%"></i></li>`).join('')}</ul>
+      ${res.improve.length ? `<div class="rc-words"><h4>${T('toImprove')}</h4><ul>${res.improve.map(w => `<li class="rc-word rc-word--${w.kind}" title="${esc(T('k_' + w.kind))}${w.heard ? ' — ' + esc(T('heardAs', { w: w.heard })) : ''}">${esc(w.word)}</li>`).join('')}</ul>
+        <p class="rc-legend"><span class="rc-word rc-word--missed">${T('k_missed')}</span><span class="rc-word rc-word--wrong">${T('k_wrong')}</span><span class="rc-word rc-word--near">${T('k_near')}</span></p></div>` : ''}
+      <ul class="rc-notes">${notesOf(res).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="rc-honest">${T('honest')}</p>
       <div class="rc-result__acts">
-        <button type="button" class="btn btn--ghost" data-act="retry">${svg(I.redo, 'btn__icon')}<span>إعادة المحاولة</span></button>
-        ${r && r.passed && !dictMode() ? `<button type="button" class="btn btn--ghost" data-act="make-video" data-n="${n}">${svg(I.film, 'btn__icon')}<span>${best && best.total !== res.total ? 'فيلمك بأفضل تسجيل لك' : 'أنتج فيلم المتحف بصوتك'}</span></button>` : ''}
-        ${r && r.passed && n < TOTAL ? `<button type="button" class="btn btn--primary" data-act="open" data-n="${n + 1}">${svg(I.send, 'btn__icon')}<span>المرحلة ${ORD[n + 1]}</span></button>` : ''}
-        ${r && r.passed && n === TOTAL && S.completedAt ? `<button type="button" class="btn btn--primary" data-act="final">${svg(I.trophy, 'btn__icon')}<span>إنجازاتي</span></button>` : ''}
+        <button type="button" class="btn btn--ghost" data-act="retry">${svg(I.redo, 'btn__icon')}<span>${T('retry')}</span></button>
+        ${r && r.passed && !dictMode() ? `<button type="button" class="btn btn--ghost" data-act="make-video" data-n="${n}">${svg(I.film, 'btn__icon')}<span>${best && best.total !== res.total ? T('filmBest') : T('filmMake')}</span></button>` : ''}
+        ${r && r.passed && n < TOTAL ? `<button type="button" class="btn btn--primary" data-act="open" data-n="${n + 1}">${svg(I.send, 'btn__icon')}<span>${T('stageO', { o: ord(n + 1) })}</span></button>` : ''}
+        ${r && r.passed && n === TOTAL && S.completedAt ? `<button type="button" class="btn btn--primary" data-act="final">${svg(I.trophy, 'btn__icon')}<span>${T('myAch')}</span></button>` : ''}
       </div>
       ${dictMode() ? '' : `<div class="rc-video" data-video="${n}">${videoBlock(n)}</div>`}
     </section>`;
   }
 
+  // the language the text on screen is in: a recording waiting to be re-sent keeps the language it was read in
+  const textLang = () => (ui.pending && ui.rec && ui.rec.lang) || L();
+
   function readHtml() {
-    const s = STAGES[ui.stage - 1], ph = ui.phase, dm = dictMode();
+    const s = STAGES[ui.stage - 1], ph = ui.phase, dm = dictMode(), tl = textLang();
     const noSR = !ONLINE && !SR && !dm;
-    const labels = { idle: 'جاهز للتسجيل', starting: 'جاري تشغيل الميكروفون…', recording: 'الميكروفون يعمل — اقرأ النص الآن', finishing: 'جاري إنهاء التسجيل…',
-      recorded: dm ? 'انتهت القراءة — راجع ما التُقط ثم أرسله للتقييم' : 'انتهى التسجيل — استمع إليه ثم أرسله للتقييم', analyzing: 'جاري تحليل قراءتك…', done: 'اكتمل التقييم', error: 'حدثت مشكلة' };
+    const label = ph === 'recorded' && dm ? T('ph_recordedDict') : T('ph_' + ph);
+    const tDir = (App.LANGS || []).find(x => x.code === tl) || {};
     return `<section class="rc rc--read">
       <header class="rc-read__top">
-        <button type="button" class="rc-link rc-back" data-act="stages">${svg(I.back)}المراحل</button>
-        <div class="rc-read__title"><small>المرحلة ${ORD[s.n]} من ست</small><h2>${esc(s.title)}</h2></div>
+        <button type="button" class="rc-link rc-back" data-act="stages">${svg(I.back)}${T('stages')}</button>
+        <div class="rc-read__title"><small>${T('stageOf', { o: ord(s.n) })}</small><h2>${esc(stageTitle(s))}</h2></div>
         <span class="rc-read__badge${S.badges[s.n] ? ' is-earned' : ''}">${badgeImg(s.n)}</span>
       </header>
       <div class="rc-read__media"><img src="${esc(s.poster)}" alt="" width="960" height="400"></div>
-      <article class="rc-text" lang="ar" dir="rtl"><p>${esc(s.text)}</p></article>
+      <p class="rc-read__lang">${svg(I.globe)}<span><b>${esc(T('readLang', { l: langName(tl) }))}</b> · ${T('readLangHint')}</span></p>
+      <article class="rc-text" lang="${tl}" dir="${tDir.dir || 'rtl'}"><p>${esc(stageText(s, tl))}</p></article>
       <div class="rc-rec rc-rec--${ph}">
         <div class="rc-rec__status">
           <span class="rc-rec__dot" aria-hidden="true"></span>
-          <span class="rc-rec__label" id="rcRecLabel">${labels[ph] || ''}</span>
+          <span class="rc-rec__label" id="rcRecLabel">${label}</span>
           <span class="rc-rec__time" id="rcTime">${fmtClock(ui.recSeconds || 0)}</span>
         </div>
-        ${dm ? (ph === 'recording' || ph === 'finishing' ? `<p class="rc-live" id="rcLive" aria-live="polite">${esc(liveText()) || 'ابدأ القراءة، وسيظهر ما يُلتقط هنا…'}</p>` : '')
+        ${dm ? (ph === 'recording' || ph === 'finishing' ? `<p class="rc-live" id="rcLive" aria-live="polite">${esc(liveText()) || T('liveWait')}</p>` : '')
           : `<canvas class="rc-rec__meter" id="rcMeter" width="600" height="56" aria-hidden="true"></canvas>`}
         ${ui.micBlocked && !dm ? micNote() : ''}
-        ${ui.dictNote ? `<p class="rc-soft">${svg(I.mic)}<span>${esc(ui.dictNote)}</span></p>` : ''}
+        ${ui.dictNote ? `<p class="rc-soft">${svg(I.mic)}<span>${esc(T(ui.dictNote))}</span></p>` : ''}
         ${ui.error ? `<p class="rc-error" role="alert">${esc(ui.error)}</p>` : ''}
-        ${noSR ? `<p class="rc-soft">وضع التدريب يحتاج متصفحًا يدعم التعرّف على الكلام، مثل Google Chrome أو Microsoft Edge أو Safari الحديث.</p>` : ''}
+        ${noSR ? `<p class="rc-soft">${T('noSR')}</p>` : ''}
         <div class="rc-rec__acts">
-          ${ph === 'idle' || ph === 'error' || ph === 'done' ? `<button type="button" class="btn btn--primary rc-big" data-act="record"${noSR ? ' disabled' : ''}>${svg(I.mic, 'btn__icon')}<span>${ph === 'done' ? 'تسجيل محاولة جديدة' : 'ابدأ التسجيل'}</span></button>` : ''}
-          ${ph === 'recording' ? `<button type="button" class="btn btn--primary rc-big rc-stop" data-act="finish">${svg(I.stop, 'btn__icon')}<span>إنهاء القراءة</span></button>` : ''}
+          ${ph === 'idle' || ph === 'error' || ph === 'done' ? `<button type="button" class="btn btn--primary rc-big" data-act="record"${noSR ? ' disabled' : ''}>${svg(I.mic, 'btn__icon')}<span>${ph === 'done' ? T('newAttempt') : T('startRec')}</span></button>` : ''}
+          ${ph === 'recording' ? `<button type="button" class="btn btn--primary rc-big rc-stop" data-act="finish">${svg(I.stop, 'btn__icon')}<span>${T('finish')}</span></button>` : ''}
           ${ph === 'starting' || ph === 'finishing' ? `<span class="rc-spinner" aria-hidden="true"></span>` : ''}
-          ${ph === 'recorded' ? `${ui.rec && ui.rec.dictation ? `<div class="rc-heard"><small>ما التُقط من قراءتك:</small><p>${esc(ui.rec.heard)}</p></div>` : `<audio controls src="${esc(ui.recUrl)}" class="rc-audio"></audio>`}
-            <div class="rc-rec__row"><button type="button" class="btn btn--ghost" data-act="record">${svg(I.redo, 'btn__icon')}<span>إعادة التسجيل</span></button>
-            <button type="button" class="btn btn--primary" data-act="submit">${svg(I.send, 'btn__icon')}<span>أرسل للتقييم</span></button></div>` : ''}
+          ${ph === 'recorded' ? `${ui.rec && ui.rec.dictation ? `<div class="rc-heard"><small>${T('heardLbl')}</small><p>${esc(ui.rec.heard)}</p></div>` : `<audio controls src="${esc(ui.recUrl)}" class="rc-audio"></audio>`}
+            <div class="rc-rec__row"><button type="button" class="btn btn--ghost" data-act="record">${svg(I.redo, 'btn__icon')}<span>${T('reRecord')}</span></button>
+            <button type="button" class="btn btn--primary" data-act="submit">${svg(I.send, 'btn__icon')}<span>${T('send')}</span></button></div>` : ''}
           ${ph === 'analyzing' ? `<span class="rc-spinner" aria-hidden="true"></span>` : ''}
-          ${ui.pending ? `<button type="button" class="btn btn--primary" data-act="submit">${svg(I.redo, 'btn__icon')}<span>أعد إرسال التسجيل</span></button>` : ''}
+          ${ui.pending ? `<button type="button" class="btn btn--primary" data-act="submit">${svg(I.redo, 'btn__icon')}<span>${T('resend')}</span></button>` : ''}
         </div>
-        <p class="rc-rec__hint">نصيحة: اقرأ في مكان هادئ، وابدأ من أول النص إلى آخره دون تخطي أي سطر. مدة التسجيل القصوى 4 دقائق.</p>
+        <p class="rc-rec__hint">${T('hint')}</p>
       </div>
       ${ui.result ? resultHtml(ui.result, s.n) : ''}
     </section>`;
@@ -387,53 +428,51 @@
   function micNote() {
     let embedded = false;
     try { embedded = window.top !== window.self; } catch (e) { embedded = true; }
-    return `<p class="rc-soft">${svg(I.mic)}<span>${embedded
-      ? 'التسجيل غير متاح في هذه المعاينة. جرّبه من متصفح Google Chrome أو Microsoft Edge على الكمبيوتر، ويعمل على كل الأجهزة بعد نشر الموقع على رابطه الخاص.'
-      : 'الميكروفون غير متاح الآن. اسمح للموقع باستخدامه ثم اضغط «ابدأ التسجيل» مرة أخرى.'}</span>${embedded ? `<small class="rc-code" dir="ltr">${dictStatus}</small>` : ''}</p>`;
+    return `<p class="rc-soft">${svg(I.mic)}<span>${embedded ? T('micEmbedded') : T('micBlocked')}</span>${embedded ? `<small class="rc-code" dir="ltr">${dictStatus}</small>` : ''}</p>`;
   }
 
   function finalHtml() {
     const total = points(), avg = total / TOTAL;
-    const level = avg >= 90 ? 'أداء ممتاز' : avg >= 80 ? 'أداء جيد جدًا' : avg >= 70 ? 'أداء جيد' : 'أداء مقبول';
+    const level = avg >= 90 ? T('perf_ex') : avg >= 80 ? T('perf_vg') : avg >= 70 ? T('perf_g') : T('perf_ok');
     const dur = S.completedAt && S.participant ? (new Date(S.completedAt) - new Date(S.participant.startedAt)) / 1000 : null;
     return `<section class="rc rc--final">
       <canvas class="rc-confetti" id="rcConfetti" aria-hidden="true"></canvas>
       <header class="rc-final__head">
-        <p class="rc-eyebrow">${svg(I.trophy)}إنجازاتي في تحدي القراءة</p>
-        <h1 class="rc-title">تهانينا يا <bdi>${esc(S.participant.name)}</bdi>!</h1>
-        <p class="rc-lead">أكملت المراحل الست بنجاح، ونلت لقب <b>«${esc(C.champion)}»</b>.</p>
+        <p class="rc-eyebrow">${svg(I.trophy)}${T('finalEyebrow')}</p>
+        <h1 class="rc-title">${T('congratsName', { name: `<bdi>${esc(S.participant.name)}</bdi>` })}</h1>
+        <p class="rc-lead">${T('finalLead', { c: esc(champion()) })}</p>
         <div class="rc-stats">
-          <div><b>${total}</b><small>من 600 نقطة</small></div>
-          <div><b>${level}</b><small>تقييم الأداء العام</small></div>
-          <div><b>6 / 6</b><small>المراحل المكتملة</small></div>
-          <div><b>${esc(fmtDur(dur))}</b><small>زمن إكمال التحدي</small></div>
+          <div><b>${total}</b><small>${T('of600')}</small></div>
+          <div><b>${level}</b><small>${T('overall')}</small></div>
+          <div><b>6 / 6</b><small>${T('stagesDone')}</small></div>
+          <div><b>${esc(fmtDur(dur))}</b><small>${T('duration')}</small></div>
         </div>
-        <ul class="rc-final__badges">${BADGES.map(b => `<li>${badgeImg(b.n)}<span>${esc(b.name)}</span></li>`).join('')}</ul>
+        <ul class="rc-final__badges">${BADGES.map(b => `<li>${badgeImg(b.n)}<span>${esc(badgeName(b))}</span></li>`).join('')}</ul>
         <div class="rc-cta rc-cta--center">
-          <button type="button" class="btn btn--primary" data-act="cert">${svg(I.cert, 'btn__icon')}<span>شهادة الإتمام (صورة)</span></button>
-          <button type="button" class="btn btn--ghost" data-act="cert-pdf">${svg(I.print, 'btn__icon')}<span>طباعة الشهادة أو حفظها PDF</span></button>
-          <button type="button" class="btn btn--ghost" data-act="share">${svg(I.share, 'btn__icon')}<span>مشاركة النتيجة</span></button>
-          <button type="button" class="btn btn--ghost" data-act="board">${svg(I.trophy, 'btn__icon')}<span>لوحة المتصدرين</span></button>
+          <button type="button" class="btn btn--primary" data-act="cert">${svg(I.cert, 'btn__icon')}<span>${T('cert')}</span></button>
+          <button type="button" class="btn btn--ghost" data-act="cert-pdf">${svg(I.print, 'btn__icon')}<span>${T('certPdf')}</span></button>
+          <button type="button" class="btn btn--ghost" data-act="share">${svg(I.share, 'btn__icon')}<span>${T('shareBtn')}</span></button>
+          <button type="button" class="btn btn--ghost" data-act="board">${svg(I.trophy, 'btn__icon')}<span>${T('board')}</span></button>
         </div>
       </header>
-      <h2 class="rc-final__h">أفلامك الستة بصوتك</h2>
-      ${dictMode() ? `<p class="rc-soft">أفلام المتاحف بصوتك تحتاج تسجيلًا صوتيًا كاملًا، وهذه الصفحة تستقبل نص قراءتك فقط. ستعمل الأفلام بعد نشر الموقع على رابطه الخاص.</p>` : `
-      <p class="rc-final__p">يُنتَج كل فيلم على جهازك من فيلم المتحف وأفضل تسجيل لك في مرحلته، ولا يُنشر لأحد.</p>
-      <ol class="rc-films">${STAGES.map(s => `<li class="rc-film"><div class="rc-film__head"><b>المرحلة ${ORD[s.n]}</b><span>${esc(s.title)}</span><em>${(S.results[s.n] && S.results[s.n].best) ? S.results[s.n].best.total : '—'} / 100</em></div>
+      <h2 class="rc-final__h">${T('films')}</h2>
+      ${dictMode() ? `<p class="rc-soft">${T('filmsDict')}</p>` : `
+      <p class="rc-final__p">${T('filmsNote')}</p>
+      <ol class="rc-films">${STAGES.map(s => `<li class="rc-film"><div class="rc-film__head"><b>${T('stageO', { o: ord(s.n) })}</b><span>${esc(stageTitle(s))}</span><em>${(S.results[s.n] && S.results[s.n].best) ? S.results[s.n].best.total : '—'} / 100</em></div>
         <div class="rc-video" data-video="${s.n}">${videoBlock(s.n)}</div></li>`).join('')}</ol>`}
-      <p class="rc-back-home"><button type="button" class="rc-link" data-act="stages">العودة إلى المراحل</button></p>
+      <p class="rc-back-home"><button type="button" class="rc-link" data-act="stages">${T('backStages')}</button></p>
     </section>`;
   }
 
   function videoBlock(n) {
     const v = ui.videos[n], s = STAGES[n - 1];
-    if (!v) return `<button type="button" class="btn btn--ghost btn--sm" data-act="make-video" data-n="${n}">${svg(I.film, 'btn__icon')}<span>أنتج الفيلم بصوتك</span></button>`;
-    if (v.busy) return `<div class="rc-vprog"><span style="width:${Math.round(v.p * 100)}%"></span></div><p class="rc-vnote">جاري إنتاج الفيلم على جهازك (${Math.round(v.p * 100)}%)… أبقِ هذه الصفحة مفتوحة وظاهرة.</p>`;
-    if (v.error) return `<p class="rc-error">${esc(v.error)}</p><button type="button" class="btn btn--ghost btn--sm" data-act="make-video" data-n="${n}">حاول مجددًا</button>`;
+    if (!v) return `<button type="button" class="btn btn--ghost btn--sm" data-act="make-video" data-n="${n}">${svg(I.film, 'btn__icon')}<span>${T('makeFilm')}</span></button>`;
+    if (v.busy) return `<div class="rc-vprog"><span style="width:${Math.round(v.p * 100)}%"></span></div><p class="rc-vnote">${T('filmBusy', { p: Math.round(v.p * 100) })}</p>`;
+    if (v.error) return `<p class="rc-error">${esc(v.error)}</p><button type="button" class="btn btn--ghost btn--sm" data-act="make-video" data-n="${n}">${T('tryAgain')}</button>`;
     const ext = v.blob.type.includes('mp4') ? 'mp4' : 'webm';
     return `<video class="rc-player" controls playsinline src="${esc(v.url)}" poster="${esc(s.poster)}"></video>
-      <div class="rc-video__acts"><a class="btn btn--primary btn--sm" href="${esc(v.url)}" download="تحدي-القراءة-المرحلة-${n}.${ext}">${svg(I.down, 'btn__icon')}<span>تنزيل الفيلم</span></a>
-      <small>المرحلة ${ORD[n]} · ${esc(s.title)} · ${(S.results[n] && S.results[n].best) ? S.results[n].best.total : ''} / 100${ext === 'webm' ? ' · صيغة WebM' : ''}</small></div>`;
+      <div class="rc-video__acts"><a class="btn btn--primary btn--sm" href="${esc(v.url)}" download="${esc(T('fileFilm', { n }))}.${ext}">${svg(I.down, 'btn__icon')}<span>${T('download')}</span></a>
+      <small>${T('stageO', { o: ord(n) })} · ${esc(stageTitle(s))} · ${(S.results[n] && S.results[n].best) ? S.results[n].best.total : ''} / 100${ext === 'webm' ? ' · ' + T('webm') : ''}</small></div>`;
   }
 
   function render() {
@@ -445,40 +484,38 @@
     if (ui.screen === 'final') confetti();
     if (ui.phase === 'recording') drawMeterLoop();
   }
-  const fabHtml = () => S.participant && ui.screen !== 'read' ? `<button type="button" class="rc-fab" data-act="badges" aria-label="أوسمتي">${svg(I.medal)}<span>أوسمتي</span><b>${badgeCount()}/${TOTAL}</b></button>` : '';
+  const fabHtml = () => S.participant && ui.screen !== 'read' ? `<button type="button" class="rc-fab" data-act="badges" aria-label="${esc(T('myBadges'))}">${svg(I.medal)}<span>${T('myBadges')}</span><b>${badgeCount()}/${TOTAL}</b></button>` : '';
   function go(screen, extra) { Object.assign(ui, { screen }, extra || {}); render(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
   function refreshVideo(n) { root.querySelectorAll(`[data-video="${n}"]`).forEach(el => { el.innerHTML = videoBlock(n); }); }
 
   /* ======================= modals ======================= */
   function nameModal() {
     openModal(`
-      <button type="button" class="rc-modal__x" data-act="close-modal" aria-label="إغلاق">${svg(I.x)}</button>
-      <h2 class="rc-modal__t">قبل أن تبدأ</h2>
+      ${closeX()}
+      <h2 class="rc-modal__t">${T('before')}</h2>
       <form data-form="name" novalidate>
-        <label class="rc-field"><span>اسم المتسابق</span><input name="name" maxlength="30" autocomplete="nickname" required autofocus placeholder="اكتب اسمك كما تحب أن يظهر"></label>
+        <label class="rc-field"><span>${T('nameLbl')}</span><input name="name" maxlength="30" autocomplete="nickname" required autofocus placeholder="${esc(T('namePh'))}"></label>
         <div class="rc-consent">
-          <p>${svg(I.mic)}سيُسجَّل صوتك أثناء قراءة كل نص ويُحلَّل لتقييم قراءتك، وقد يُستخدم أفضل تسجيل لك لإنتاج فيلم خاص بك.</p>
+          <p>${svg(I.mic)}${T('consent')}</p>
           <ul>
-            ${ONLINE
-              ? `<li>يُرسَل التسجيل إلى خادم المسابقة لتحويله إلى نص وتقييمه، ويُحفظ بشكل خاص لا يطّلع عليه الزوار.</li><li>يظهر اسمك ومجموع نقاطك فقط في لوحة الأبطال إذا أكملت المراحل الست.</li>`
-              : `<li>في وضع التدريب يحوّل المتصفح كلامك إلى نص عبر خدمة التعرّف على الكلام المدمجة فيه، ويبقى التسجيل وتقدّمك على هذا الجهاز.</li><li>لا يظهر اسمك في أي لوحة عامة في وضع التدريب.</li>`}
-            <li>الأفلام تُنتَج على جهازك ولا تُنشر لأحد إلا إذا نزّلتها وشاركتها بنفسك.</li>
+            ${ONLINE ? `<li>${T('cOn1')}</li><li>${T('cOn2')}</li>` : `<li>${T('cOff1')}</li><li>${T('cOff2')}</li>`}
+            <li>${T('cFilms')}</li>
           </ul>
         </div>
         <p class="rc-error" data-err hidden></p>
-        <div class="rc-modal__acts"><button type="submit" class="btn btn--primary">${svg(I.mic, 'btn__icon')}<span>أوافق وأبدأ التحدي</span></button></div>
+        <div class="rc-modal__acts"><button type="submit" class="btn btn--primary">${svg(I.mic, 'btn__icon')}<span>${T('agree')}</span></button></div>
       </form>`, 'rc-modal--form');
   }
   function badgesModal() {
     openModal(`
-      <button type="button" class="rc-modal__x" data-act="close-modal" aria-label="إغلاق">${svg(I.x)}</button>
-      <h2 class="rc-modal__t">أوسمتي <span class="rc-count">${badgeCount()} من ${TOTAL}</span></h2>
-      ${S.completedAt ? `<p class="rc-champ">${svg(I.trophy)}لقبك: <b>${esc(C.champion)}</b></p>` : ''}
+      ${closeX()}
+      <h2 class="rc-modal__t">${T('myBadges')} <span class="rc-count">${T('countOf', { n: badgeCount(), t: TOTAL })}</span></h2>
+      ${S.completedAt ? `<p class="rc-champ">${svg(I.trophy)}${T('yourTitle')} <b>${esc(champion())}</b></p>` : ''}
       <ul class="rc-badges">${BADGES.map(b => { const at = S.badges[b.n]; return `<li class="rc-badge${at ? ' is-earned' : ''}">
-        ${badgeImg(b.n)}<b>${esc(b.name)}</b><span>${esc(b.need)}</span><small>${at ? `اكتُسب في ${esc(fmtDate(at))}` : `${svg(I.lock)}لم يُكتسب بعد`}</small></li>`; }).join('')}</ul>`, 'rc-modal--wide');
+        ${badgeImg(b.n)}<b>${esc(badgeName(b))}</b><span>${esc(badgeNeed(b))}</span><small>${at ? esc(T('earnedOn', { d: fmtDate(at) })) : `${svg(I.lock)}${T('notEarned')}`}</small></li>`; }).join('')}</ul>`, 'rc-modal--wide');
   }
   async function boardModal() {
-    openModal(`<button type="button" class="rc-modal__x" data-act="close-modal" aria-label="إغلاق">${svg(I.x)}</button><div id="rcBoardModal">${boardHtml()}</div>`, 'rc-modal--wide');
+    openModal(`${closeX()}<div id="rcBoardModal">${boardHtml()}</div>`, 'rc-modal--wide');
     await loadBoard();
   }
   function celebrate(n) {
@@ -487,23 +524,23 @@
       <div class="rc-celebrate">
         <div class="rc-celebrate__glow" aria-hidden="true"></div>
         ${badgeImg(n, 'rc-celebrate__badge')}
-        <h2>تهانينا!</h2>
-        <p>حصلت على <b>${esc(b.name)}</b> بعد اجتياز المرحلة ${ORD[n]}.</p>
-        ${champ ? `<p class="rc-champ">${svg(I.trophy)}وأكملت المراحل الست، ونلت لقب <b>«${esc(C.champion)}»</b>!</p>` : ''}
+        <h2>${T('congrats')}</h2>
+        <p>${T('gotBadge', { b: esc(badgeName(b)), o: ord(n) })}</p>
+        ${champ ? `<p class="rc-champ">${svg(I.trophy)}${T('champDone', { c: esc(champion()) })}</p>` : ''}
         <div class="rc-modal__acts">
-          <button type="button" class="btn btn--ghost" data-act="close-modal">متابعة</button>
-          ${champ ? `<button type="button" class="btn btn--primary" data-act="final">إنجازاتي</button>` : n < TOTAL ? `<button type="button" class="btn btn--primary" data-act="open" data-n="${n + 1}">المرحلة ${ORD[n + 1]}</button>` : ''}
+          <button type="button" class="btn btn--ghost" data-act="close-modal">${T('continueBtn')}</button>
+          ${champ ? `<button type="button" class="btn btn--primary" data-act="final">${T('myAch')}</button>` : n < TOTAL ? `<button type="button" class="btn btn--primary" data-act="open" data-n="${n + 1}">${T('stageO', { o: ord(n + 1) })}</button>` : ''}
         </div>
       </div>`, 'rc-modal--celebrate');
     if (!reduce) burst(modal.querySelector('.rc-modal__card'));
   }
   function codeModal() {
     const link = `${location.origin}${location.pathname}?resume=${encodeURIComponent(RemoteStore.token)}#/quiz`;
-    openModal(`<button type="button" class="rc-modal__x" data-act="close-modal" aria-label="إغلاق">${svg(I.x)}</button>
-      <h2 class="rc-modal__t">رمز الاستعادة</h2>
-      <p>احتفظ بهذا الرابط لنفسك ولا تشاركه؛ به تكمل التحدي من أي جهاز دون فقدان تقدّمك.</p>
+    openModal(`${closeX()}
+      <h2 class="rc-modal__t">${T('codeT')}</h2>
+      <p>${T('codeP')}</p>
       <input class="rc-codebox" dir="ltr" readonly value="${esc(link)}">
-      <div class="rc-modal__acts"><button type="button" class="btn btn--primary" data-act="copy-code">نسخ الرابط</button></div>`);
+      <div class="rc-modal__acts"><button type="button" class="btn btn--primary" data-act="copy-code">${T('copyLink')}</button></div>`);
   }
 
   /* ======================= leaderboard ======================= */
@@ -517,16 +554,14 @@
   function stopBoard() { clearInterval(boardTimer); boardTimer = null; }
 
   /* ======================= recording ======================= */
-  let stream = null, rec = null, chunks = [], t0 = 0, tick = null, analyser = null, actx = null, recog = null, heard = [], recogErr = null, stopTimer = null;
+  let stream = null, rec = null, chunks = [], t0 = 0, tick = null, analyser = null, actx = null, recog = null, heard = [], recogErr = null, stopTimer = null, recLang = 'ar';
   async function mic() {
     if (stream && stream.active) return stream;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('متصفحك لا يدعم تسجيل الصوت. جرّب متصفحًا حديثًا مثل Chrome أو Safari.');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error(T('e_noRecSupport'));
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     } catch (e) {
-      throw new Error(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')
-        ? 'لم يُسمح باستخدام الميكروفون. اسمح للموقع بالوصول إلى الميكروفون من إعدادات المتصفح، ثم حاول مجددًا.'
-        : 'لم نتمكن من الوصول إلى الميكروفون. تأكد من توصيله وأنه غير مستخدم في تطبيق آخر.');
+      throw new Error(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? T('e_micDenied') : T('e_micFail'));
     }
     return stream;
   }
@@ -534,19 +569,19 @@
   function startRecog() {
     heard = []; recogErr = null;
     if (ONLINE || !SR) return;
-    recog = new SR(); recog.lang = 'ar-SA'; recog.continuous = true; recog.interimResults = false; recog.maxAlternatives = 1;
+    recog = new SR(); recog.lang = SR_LANG[recLang] || 'ar-SA'; recog.continuous = true; recog.interimResults = false; recog.maxAlternatives = 1;
     recog.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) heard.push({ text: e.results[i][0].transcript, conf: e.results[i][0].confidence }); };
     recog.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') recogErr = e.error; };
     recog.onend = () => { if (rec && rec.state === 'recording' && !recogErr) { try { recog.start(); } catch (x) {} } };
     try { recog.start(); } catch (x) { recogErr = 'start'; }
   }
   async function startRecording() {
-    ui.error = ''; ui.result = null; ui.pending = false;
+    ui.error = ''; ui.result = null; ui.pending = false; recLang = L();
     try { await mic(); ui.micBlocked = false; } catch (e) { ui.phase = 'idle'; ui.micBlocked = true; render(); return; }
     chunks = [];
     const mime = pickMime();
     try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 96000 } : undefined); }
-    catch (e) { ui.phase = 'error'; ui.error = 'متصفحك لا يدعم تسجيل الصوت.'; render(); return; }
+    catch (e) { ui.phase = 'error'; ui.error = T('e_noRec'); render(); return; }
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     rec.start(250);
     t0 = performance.now(); ui.recSeconds = 0; ui.phase = 'recording';
@@ -587,10 +622,10 @@
     rec.onstop = () => {
       const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
       const after = () => {
-        ui.rec = { blob, duration, heard: heard.map(h => h.text).join(' '), confidence: heard.length ? heard.reduce((a, h) => a + (h.conf || 0), 0) / heard.length : 0, recogErr };
+        ui.rec = { blob, duration, lang: recLang, heard: heard.map(h => h.text).join(' '), confidence: heard.length ? heard.reduce((a, h) => a + (h.conf || 0), 0) / heard.length : 0, recogErr };
         ui.recUrl = URL.createObjectURL(blob);
         ui.phase = duration < 3 ? 'error' : 'recorded';
-        if (duration < 3) ui.error = 'التسجيل قصير جدًا؛ اقرأ النص كاملًا ثم اضغط «إنهاء القراءة».';
+        if (duration < 3) ui.error = T('e_short');
         render();
       };
       if (recog) { try { recog.stop(); } catch (e) {} setTimeout(after, 900); } else after();
@@ -602,12 +637,10 @@
     if (!R) return;
     if (!ONLINE && R.recogErr && !R.heard) {
       ui.phase = 'error';
-      ui.error = R.recogErr === 'network' ? 'خدمة التعرّف على الكلام في المتصفح تحتاج اتصالًا بالإنترنت. تحقق من اتصالك وأعد المحاولة.'
-        : R.recogErr === 'not-allowed' || R.recogErr === 'service-not-allowed' ? 'لم يسمح المتصفح بخدمة التعرّف على الكلام. اسمح بها ثم أعد المحاولة.'
-        : 'تعذّر تحويل قراءتك إلى نص في هذا المتصفح. جرّب Google Chrome أو Microsoft Edge.';
+      ui.error = R.recogErr === 'network' ? T('e_net') : R.recogErr === 'not-allowed' || R.recogErr === 'service-not-allowed' ? T('e_notAllowed') : T('e_recog');
       render(); return;
     }
-    if (ONLINE && !navigator.onLine) { ui.pending = true; ui.phase = 'recorded'; ui.error = 'لا يوجد اتصال بالإنترنت. تسجيلك محفوظ، وأعد الإرسال عند عودة الاتصال.'; render(); return; }
+    if (ONLINE && !navigator.onLine) { ui.pending = true; ui.phase = 'recorded'; ui.error = T('e_offline'); render(); return; }
     ui.phase = 'analyzing'; ui.error = ''; ui.pending = false; render();
     try {
       const out = await Store.submit(n, R);
@@ -618,7 +651,7 @@
       if (out.newBadge) setTimeout(() => celebrate(out.newBadge), reduce ? 0 : 450);
     } catch (e) {
       ui.phase = 'recorded'; ui.pending = true;
-      ui.error = (e && e.message ? e.message + ' ' : '') + 'تسجيلك محفوظ؛ اضغط «أعد إرسال التسجيل» للمحاولة مجددًا.';
+      ui.error = (e && e.message ? e.message + ' ' : '') + T('e_saved');
       render();
     }
   }
@@ -628,8 +661,8 @@
   // dictStatus, shown as a short code in the calm note so a screenshot tells us why dictation was not used:
   // A = this page has no window.claude (not inside a Claude artifact), B = still being set up, C = Claude does not
   // offer dictation in this window/device, D = it failed to load, R = ready
-  let DICT = null, dictTried = false, dictStatus = 'A', dictText = '', dictPartial = '', dictNoLang = false;
-  const dictMode = () => !!DICT && !ONLINE;
+  let DICTN = null, dictTried = false, dictStatus = 'A', dictText = '', dictPartial = '', dictNoLang = false;
+  const dictMode = () => !!DICTN && !ONLINE;
   const liveText = () => { const t = (dictText + ' ' + dictPartial).trim(); return t.length > 260 ? '…' + t.slice(-260) : t; };
   function initDict() {
     if (dictTried || !window.claude || typeof window.claude.use !== 'function') return;
@@ -637,17 +670,18 @@
     let p; try { p = window.claude.use('dictation'); } catch (e) { dictStatus = 'D'; return; }
     Promise.resolve(p).then(d => {
       if (!d) { dictStatus = 'C'; if (ui.screen === 'read' && ui.micBlocked) render(); return; }
-      DICT = d; dictStatus = 'R';
+      DICTN = d; dictStatus = 'R';
       d.onFinal(({ text }) => { dictText += text || ''; showLive(); });
       d.onPartial(({ text }) => { dictPartial = text || ''; showLive(); });
       d.onState(({ state }) => { if (state === 'idle' && ui.phase === 'recording') finishDictation(); });   // the viewer pressed Stop, or left the page
       if (ui.screen === 'read' && (ui.phase === 'idle' || ui.micBlocked)) { ui.micBlocked = false; ui.dictNote = ''; render(); }
     }).catch(() => { dictStatus = 'D'; if (ui.screen === 'read' && ui.micBlocked) render(); });
   }
-  function showLive() { const el = document.getElementById('rcLive'); if (el) el.textContent = liveText() || 'ابدأ القراءة، وسيظهر ما يُلتقط هنا…'; }
+  function showLive() { const el = document.getElementById('rcLive'); if (el) el.textContent = liveText() || T('liveWait'); }
   function startDictation() {
     // start() must run straight from the click, before anything is awaited
-    const p = DICT.start(dictNoLang ? undefined : { language: 'ar' });
+    recLang = L();
+    const p = DICTN.start(dictNoLang ? undefined : { language: recLang });
     Object.assign(ui, { error: '', result: null, pending: false, micBlocked: false, dictNote: '', phase: 'starting', recSeconds: 0 });
     dictText = ''; dictPartial = '';
     render();
@@ -659,14 +693,8 @@
     }).catch(err => {
       const code = err && err.code;
       if (ui.phase !== 'starting') return;
-      if (code === 'unavailable' && !dictNoLang) { dictNoLang = true; ui.dictNote = 'اضغط «ابدأ التسجيل» مرة أخرى.'; }
-      else ui.dictNote = ({
-        not_granted: 'لم يُسمح باستخدام الميكروفون لهذه الصفحة. يمكنك السماح به من قائمة الأذونات في أعلى الصفحة، ثم اضغط «ابدأ التسجيل».',
-        dismissed: 'اضغط «ابدأ التسجيل» ثم اختر السماح باستخدام الميكروفون.',
-        rate_limited: 'الميكروفون مشغول الآن. انتظر لحظات ثم اضغط «ابدأ التسجيل».',
-        unavailable: 'التسجيل غير متاح لحسابك أو متصفحك هنا. جرّب Google Chrome على الكمبيوتر.',
-        stopped: ''
-      })[code] ?? 'تعذّر تشغيل الميكروفون الآن. اضغط «ابدأ التسجيل» مرة أخرى.';
+      if (code === 'unavailable' && !dictNoLang) { dictNoLang = true; ui.dictNote = 'd_again'; }
+      else ui.dictNote = ({ not_granted: 'd_not_granted', dismissed: 'd_dismissed', rate_limited: 'd_rate', unavailable: 'd_unavail', stopped: '' })[code] ?? 'd_fail';
       ui.phase = 'idle'; render();
     });
   }
@@ -675,18 +703,18 @@
     clearInterval(tick); clearTimeout(stopTimer);
     const duration = (performance.now() - t0) / 1000;
     ui.phase = 'finishing'; render();
-    try { await DICT.stop(); } catch (e) {}
+    try { await DICTN.stop(); } catch (e) {}
     const heardTxt = (dictText + ' ' + dictPartial).trim();
-    ui.rec = { blob: null, duration, heard: heardTxt, confidence: 0, recogErr: null, dictation: true };
-    if (duration < 3) { ui.phase = 'error'; ui.error = 'التسجيل قصير جدًا؛ اقرأ النص كاملًا ثم اضغط «إنهاء القراءة».'; }
-    else if (!heardTxt) { ui.phase = 'idle'; ui.dictNote = 'لم يُلتقط أي كلام. اقترب من الميكروفون واقرأ بصوت واضح، ثم اضغط «ابدأ التسجيل».'; }
+    ui.rec = { blob: null, duration, lang: recLang, heard: heardTxt, confidence: 0, recogErr: null, dictation: true };
+    if (duration < 3) { ui.phase = 'error'; ui.error = T('e_short'); }
+    else if (!heardTxt) { ui.phase = 'idle'; ui.dictNote = 'd_none'; }
     else ui.phase = 'recorded';
     render();
   }
 
   function stopAll() {
     clearInterval(tick); clearTimeout(stopTimer);
-    if (DICT && (ui.phase === 'starting' || ui.phase === 'recording' || ui.phase === 'finishing')) { DICT.stop().catch(() => {}); ui.phase = 'idle'; }
+    if (DICTN && (ui.phase === 'starting' || ui.phase === 'recording' || ui.phase === 'finishing')) { DICTN.stop().catch(() => {}); ui.phase = 'idle'; }
     ui.dictNote = '';
     if (rec && rec.state === 'recording') { rec.onstop = null; try { rec.stop(); } catch (e) {} }
     if (recog) { try { recog.abort(); } catch (e) {} recog = null; }
@@ -694,36 +722,46 @@
     if (ui.phase === 'recording') ui.phase = 'idle';
   }
 
+  /* ======================= canvas text helpers (film + certificate) ======================= */
+  // shrink the font until the line fits; returns the size used
+  function fitText(g, text, weight, size, family, maxW) {
+    let s = size;
+    do { g.font = `${weight} ${s}px ${family}`; if (g.measureText(text).width <= maxW) break; s -= 2; } while (s > 12);
+    return s;
+  }
+  const loadFonts = (l, list) => Promise.all(list.map(([w, s, fam]) => document.fonts.load(`${w} ${s}px ${fam}`).catch(() => {})));
+
   /* ======================= film: stage clip + best recording (made on this device) ======================= */
   async function makeVideo(n) {
     const s = STAGES[n - 1];
     ui.videos[n] = { busy: true, p: 0 }; refreshVideo(n);
     try {
-      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('متصفحك لا يدعم إنتاج الفيديو. جرّب Google Chrome أو Microsoft Edge على الكمبيوتر.');
+      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error(T('v_noSupport'));
       const audioBlob = await Store.audio(n);
-      if (!audioBlob && dictMode()) throw new Error('الفيلم بصوتك يحتاج تسجيلًا صوتيًا، وهذه الصفحة تستقبل نص قراءتك فقط.');
-      if (!audioBlob) throw new Error('لم نجد تسجيلك المعتمد لهذه المرحلة على هذا الجهاز. سجّل المرحلة مرة أخرى.');
-      const blob = await compose({ clip: s.clip, audio: audioBlob, n, title: s.title, name: S.participant.name, score: S.results[n].best.total, onProgress: p => { ui.videos[n].p = p; refreshVideo(n); } });
+      if (!audioBlob && dictMode()) throw new Error(T('v_dict'));
+      if (!audioBlob) throw new Error(T('v_noAudio'));
+      const blob = await compose({ clip: s.clip, audio: audioBlob, n, title: stageTitle(s), name: S.participant.name, score: S.results[n].best.total, onProgress: p => { ui.videos[n].p = p; refreshVideo(n); } });
       ui.videos[n] = { blob, url: URL.createObjectURL(blob) };
       if (ONLINE) RemoteStore.call('video', { token: RemoteStore.token, stage: n }).catch(() => {});
-    } catch (e) { ui.videos[n] = { error: e.message || 'تعذّر إنتاج الفيلم.' }; }
+    } catch (e) { ui.videos[n] = { error: e.message || T('v_fail') }; }
     refreshVideo(n);
   }
   async function compose({ clip, audio, n, title, name, score, onProgress }) {
-    const W = 1280, H = 720;
+    const W = 1280, H = 720, lang = L(), rtl = dir() === 'rtl';
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const buf = await ctx.decodeAudioData(await audio.arrayBuffer());
     const v = document.createElement('video');
     v.src = clip; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
-    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('تعذّر تحميل فيلم المرحلة.')); v.load(); });
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error(T('v_clip'))); v.load(); });
     // fit the clip to the reading: gentle speed change (±20%), then freeze on the last frame or end with a fade
     const rate = Math.max(0.8, Math.min(1.25, v.duration / buf.duration));
     v.playbackRate = rate;
     const total = buf.duration + 1.4;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
-    await document.fonts.load('700 40px "IBM Plex Sans Arabic"').catch(() => {});
-    await document.fonts.load('700 40px "Amiri"').catch(() => {});
+    const fb = fontBody(lang), fd = fontDisplay(lang);
+    await loadFonts(lang, [['700', 22, fb], ['500', 22, fb], ['700', 34, fd]]);
+    const line = T('ov_line', { o: ord(n) }), voice = T('ov_voice', { name, s: score });
     const dest = ctx.createMediaStreamDestination();
     const src = ctx.createBufferSource(); src.buffer = buf; src.connect(dest);
     const out = cv.captureStream(30);
@@ -732,17 +770,20 @@
     const mr = new MediaRecorder(out, mime ? { mimeType: mime, videoBitsPerSecond: 3500000, audioBitsPerSecond: 128000 } : undefined);
     const parts = []; mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
     const done = new Promise(res => { mr.onstop = res; });
+    // the title side follows the reading direction; the voice credit sits on the other side
+    const xT = rtl ? W - 48 : 48, xV = rtl ? 48 : W - 48;
     function draw(t) {
       const vw = v.videoWidth || W, vh = v.videoHeight || H, sc = Math.max(W / vw, H / vh);
       g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
       g.drawImage(v, (W - vw * sc) / 2, (H - vh * sc) / 2, vw * sc, vh * sc);
       const grd = g.createLinearGradient(0, H - 170, 0, H); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(8,30,22,.85)');
       g.fillStyle = grd; g.fillRect(0, H - 170, W, 170);
-      g.direction = 'rtl'; g.textAlign = 'right'; g.fillStyle = '#FBE7A1';
-      g.font = '700 22px "IBM Plex Sans Arabic", Tahoma, sans-serif'; g.fillText(`تحدي القراءة · المرحلة ${ORD[n]}`, W - 48, H - 96);
-      g.fillStyle = '#FFFFFF'; g.font = '700 34px "Amiri", serif'; g.fillText(title, W - 48, H - 52);
-      g.textAlign = 'left'; g.direction = 'rtl'; g.font = '500 22px "IBM Plex Sans Arabic", Tahoma, sans-serif'; g.fillStyle = '#F7F2E7';
-      g.fillText(`بصوت: ${name} · ${score}/100`, 48, H - 52);
+      g.direction = rtl ? 'rtl' : 'ltr';
+      g.textAlign = rtl ? 'right' : 'left'; g.fillStyle = '#FBE7A1';
+      fitText(g, line, '700', 22, fb, W * 0.6); g.fillText(line, xT, H - 96);
+      g.fillStyle = '#FFFFFF'; fitText(g, title, '700', 34, fd, W * 0.62); g.fillText(title, xT, H - 52);
+      g.textAlign = rtl ? 'left' : 'right'; g.fillStyle = '#F7F2E7';
+      fitText(g, voice, '500', 22, fb, W * 0.3); g.fillText(voice, xV, H - 52);
       const fade = t < 0.6 ? 1 - t / 0.6 : t > total - 1 ? Math.min(1, (t - (total - 1)) / 1) : 0;
       if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
     }
@@ -769,8 +810,8 @@
   const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
   async function certificate() {
     const W = 2000, H = 1414, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const g = cv.getContext('2d');
-    await Promise.all(['700 80px "Amiri"', '400 40px "Amiri"', '600 40px "IBM Plex Sans Arabic"'].map(f => document.fonts.load(f).catch(() => {})));
+    const g = cv.getContext('2d'), lang = L(), rtl = dir() === 'rtl', fd = fontDisplay(lang), fb = fontBody(lang), maxW = W - 360;
+    await loadFonts(lang, [['700', 80, fd], ['400', 40, fd], ['600', 40, fb], ['400', 30, fb]]);
     g.fillStyle = '#F7F2E7'; g.fillRect(0, 0, W, H);
     const rg = g.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 1100); rg.addColorStop(0, 'rgba(255,255,255,.7)'); rg.addColorStop(1, 'rgba(214,163,46,.10)');
     g.fillStyle = rg; g.fillRect(0, 0, W, H);
@@ -780,43 +821,42 @@
     const star = (x, y, r) => { g.save(); g.translate(x, y); g.fillStyle = '#D6A32E'; for (let k = 0; k < 2; k++) { g.save(); g.rotate(k * Math.PI / 4); g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } g.fillStyle = '#174B37'; g.beginPath(); g.arc(0, 0, r * 0.62, 0, Math.PI * 2); g.fill(); g.restore(); };
     [[150, 150], [W - 150, 150], [150, H - 150], [W - 150, H - 150]].forEach(([x, y]) => star(x, y, 34));
     try { const logo = await loadImg('assets/brand/logo-mark.jpg'); const lh = 230, lw = lh * logo.width / logo.height; g.drawImage(logo, (W - lw) / 2, 120, lw, lh); } catch (e) {}
-    g.direction = 'rtl'; g.textAlign = 'center';
-    g.fillStyle = '#174B37'; g.font = '700 96px "Amiri", serif'; g.fillText('شهادة إتمام تحدي القراءة', W / 2, 470);
-    g.fillStyle = '#5b4a2a'; g.font = '400 44px "Amiri", serif'; g.fillText('تشهد مبادرة «متاحفنا تنطق بهويتنا» بأنّ', W / 2, 570);
-    g.fillStyle = '#9A6A12'; g.font = '700 120px "Amiri", serif'; g.fillText(S.participant.name, W / 2, 720);
+    g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = 'center';
+    const k = lang === 'ur' ? 0.74 : 1;   // Nastaliq letters are much taller than Naskh or Latin at the same size
+    const put = (text, y, weight, size, family, color) => { g.fillStyle = color; fitText(g, text, weight, Math.round(size * k), family, maxW); g.fillText(text, W / 2, y); };
+    put(T('ce_title'), 470, '700', 96, fd, '#174B37');
+    put(T('ce_attest', { brand: brand() }), 570, '400', 44, fd, '#5b4a2a');
+    put(S.participant.name, 720, '700', 120, fd, '#9A6A12');
     g.strokeStyle = '#D6A32E'; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 - 420, 760); g.lineTo(W / 2 + 420, 760); g.stroke();
-    g.fillStyle = '#2b2b2b'; g.font = '400 46px "Amiri", serif';
-    g.fillText(`أتمّ المراحل الست في تحدي القراءة بنتيجة ${points()} من 600 نقطة`, W / 2, 850);
-    g.fillText(`ونال لقب «${C.champion}»`, W / 2, 920);
+    put(T('ce_done', { p: points() }), 850, '400', 46, fd, '#2b2b2b');
+    put(T('ce_title2', { c: champion() }), 920, '400', 46, fd, '#2b2b2b');
     const imgs = await Promise.all(BADGES.map(b => loadImg(b.img).catch(() => null)));
     const bs = 150, gap = 40, bx = (W - (bs * 6 + gap * 5)) / 2;
-    imgs.forEach((im, i) => { if (im) g.drawImage(im, W - bx - bs - i * (bs + gap), 980, bs, bs); });
+    imgs.forEach((im, i) => { if (im) g.drawImage(im, rtl ? W - bx - bs - i * (bs + gap) : bx + i * (bs + gap), 980, bs, bs); });
     let hijri = '', greg = '';
     const d = new Date(S.completedAt || Date.now());
-    try { hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) {}
+    try { hijri = new Intl.DateTimeFormat(`${LOCALE[lang]}-u-ca-islamic-umalqura-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) {}
     greg = fmtDate(d.toISOString());
-    g.fillStyle = '#174B37'; g.font = '600 36px "IBM Plex Sans Arabic", sans-serif';
-    g.fillText(`تاريخ الإتمام: ${hijri}${hijri && greg ? ' — ' : ''}${greg}`, W / 2, 1230);
-    g.fillStyle = '#7a6a4a'; g.font = '400 30px "IBM Plex Sans Arabic", sans-serif';
-    g.fillText('مبادرة «متاحفنا تنطق بهويتنا» — المدينة المنورة', W / 2, 1290);
+    put(T('ce_date', { d: `${hijri}${hijri && greg ? ' — ' : ''}${greg}` }), 1230, '600', 36, fb, '#174B37');
+    put(T('ce_footer', { brand: brand() }), 1290, '400', 30, fb, '#7a6a4a');
     return new Promise(res => cv.toBlob(res, 'image/png'));
   }
   async function downloadCert(pdf) {
-    const blob = await certificate(); const url = URL.createObjectURL(blob);
-    if (!pdf) { const a = document.createElement('a'); a.href = url; a.download = 'شهادة-تحدي-القراءة.png'; document.body.appendChild(a); a.click(); a.remove(); return; }
+    const blob = await certificate(); const url = URL.createObjectURL(blob), file = T('ce_file') + '.png';
+    if (!pdf) { const a = document.createElement('a'); a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove(); return; }
     const w = window.open('', '_blank');
-    if (!w) { const a = document.createElement('a'); a.href = url; a.download = 'شهادة-تحدي-القراءة.png'; a.click(); return; }
-    w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><title>شهادة تحدي القراءة</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;height:100%}img{width:100%;height:100%;object-fit:contain}</style></head><body><img src="${url}" onload="setTimeout(function(){print()},300)"></body></html>`);
+    if (!w) { const a = document.createElement('a'); a.href = url; a.download = file; a.click(); return; }
+    w.document.write(`<!doctype html><html lang="${L()}" dir="${dir()}"><head><title>${esc(T('ce_doc'))}</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;height:100%}img{width:100%;height:100%;object-fit:contain}</style></head><body><img src="${url}" onload="setTimeout(function(){print()},300)"></body></html>`);
     w.document.close();
   }
   async function share() {
-    const text = `أتممتُ «تحدي القراءة» في مبادرة «متاحفنا تنطق بهويتنا» وقرأت ستة نصوص عن متاحف المدينة المنورة بنتيجة ${points()} من 600، ونلت لقب «${C.champion}».`;
+    const text = T('sh_text', { brand: brand(), p: points(), c: champion() });
     const url = `${location.origin}${location.pathname}#/quiz`;
-    try { if (navigator.share) { await navigator.share({ title: 'تحدي القراءة', text, url }); return; } } catch (e) { return; }
-    try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('نُسخ نص المشاركة، الصقه حيث تريد.'); } catch (e) { toast(text); }
+    try { if (navigator.share) { await navigator.share({ title: App.t('s_quiz'), text, url }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); toast(T('sh_copied')); } catch (e) { toast(text); }
   }
   function toast(msg) {
-    const t = document.createElement('div'); t.className = 'rc-toast'; t.setAttribute('role', 'status'); t.textContent = msg; t.dir = 'rtl';
+    const t = document.createElement('div'); t.className = 'rc-toast'; t.setAttribute('role', 'status'); t.textContent = msg; t.dir = dir(); t.lang = L();
     document.body.appendChild(t); requestAnimationFrame(() => t.classList.add('is-on'));
     setTimeout(() => { t.classList.remove('is-on'); setTimeout(() => t.remove(), 300); }, 3200);
   }
@@ -859,7 +899,7 @@
       closeModal();
       go('stages');
       if (ONLINE) setTimeout(codeModal, 500);
-    } catch (e) { err.hidden = false; err.textContent = e.message || 'تعذّر بدء التحدي.'; btn.disabled = false; }
+    } catch (e) { err.hidden = false; err.textContent = e.message || T('e_start'); btn.disabled = false; }
   }
   function openStage(n) {
     if (!unlocked(n)) return;
@@ -880,7 +920,7 @@
       case 'record':
         initDict();
         if (dictMode()) startDictation();
-        else if (dictStatus === 'B' && !ONLINE) { ui.micBlocked = false; ui.dictNote = 'جاري تجهيز الميكروفون… اضغط «ابدأ التسجيل» مرة أخرى بعد لحظات.'; render(); }
+        else if (dictStatus === 'B' && !ONLINE) { ui.micBlocked = false; ui.dictNote = 'd_preparing'; render(); }
         else await startRecording();
         break;
       case 'finish': if (dictMode()) finishDictation(); else finishRecording(); break;
@@ -889,7 +929,7 @@
       case 'badges': badgesModal(); break;
       case 'board': boardModal(); break;
       case 'code': codeModal(); break;
-      case 'copy-code': try { await navigator.clipboard.writeText(modal.querySelector('.rc-codebox').value); toast('نُسخ رابط الاستعادة.'); } catch (x) { modal.querySelector('.rc-codebox').select(); } break;
+      case 'copy-code': try { await navigator.clipboard.writeText(modal.querySelector('.rc-codebox').value); toast(T('codeCopied')); } catch (x) { modal.querySelector('.rc-codebox').select(); } break;
       case 'close-modal': closeModal(); break;
       case 'final': closeModal(); go('final'); break;
       case 'make-video': makeVideo(n); break;
@@ -897,7 +937,7 @@
       case 'cert-pdf': downloadCert(true); break;
       case 'share': share(); break;
       case 'reset':
-        if (confirm('سيبدأ هذا مشاركة جديدة، وسيُحذف تقدّمك الحالي من هذا الجهاز. هل تريد المتابعة؟')) { await Store.reset(); S = emptyState(); ui.videos = {}; go('home'); }
+        if (confirm(T('resetConfirm'))) { await Store.reset(); S = emptyState(); ui.videos = {}; go('home'); }
         break;
     }
   });
@@ -913,7 +953,7 @@
       e.preventDefault();
       const code = String(f.elements.code.value || '').trim().replace(/^.*resume=/, '').replace(/[#&].*$/, '');
       if (!code) return;
-      try { S = await RemoteStore.resume(decodeURIComponent(code)); go('stages'); toast('استُعيدت مشاركتك.'); } catch (x) { toast('رمز الاستعادة غير صحيح.'); }
+      try { S = await RemoteStore.resume(decodeURIComponent(code)); go('stages'); toast(T('resumed')); } catch (x) { toast(T('badCode')); }
     }
   });
 
@@ -922,24 +962,43 @@
   initDict();
   async function enter() {
     initDict();
-    root.setAttribute('dir', 'rtl'); root.setAttribute('lang', 'ar');
+    root.setAttribute('dir', dir()); root.setAttribute('lang', L());
     if (!loaded) {
       loaded = true;
       const q = new URLSearchParams(location.search).get('resume');
       if (q && ONLINE) {
-        try { S = await RemoteStore.resume(q); ui.screen = 'stages'; } catch (e) { toast('رابط الاستعادة غير صحيح أو منتهي.'); }
+        try { S = await RemoteStore.resume(q); ui.screen = 'stages'; } catch (e) { toast(T('badLink')); }
         history.replaceState(null, '', location.pathname + location.hash);
       } else {
-        try { S = await Store.load(); } catch (e) { S = emptyState(); toast('تعذّر تحميل تقدّمك الآن؛ تحقّق من الاتصال.'); }
+        try { S = await Store.load(); } catch (e) { S = emptyState(); toast(T('loadFail')); }
       }
       if (ONLINE) {                                   // a recording that never reached the server
-        for (const s of STAGES) { const p = await IDB.get('pending-' + s.n); if (p) { Object.assign(ui, { screen: 'read', stage: s.n, phase: 'recorded', pending: true, rec: { blob: p, duration: 0 }, recUrl: URL.createObjectURL(p), error: 'وجدنا تسجيلًا لم يُرسَل بعد. أعد إرساله للتقييم.' }); break; } }
+        for (const s of STAGES) {
+          const p = await IDB.get('pending-' + s.n);
+          const blob = p instanceof Blob ? p : p && p.blob;
+          if (blob) { Object.assign(ui, { screen: 'read', stage: s.n, phase: 'recorded', pending: true, rec: { blob, duration: 0, lang: (p && p.lang) || 'ar' }, recUrl: URL.createObjectURL(blob), error: T('pendingFound') }); break; }
+        }
       }
     }
     render(); startBoard();
   }
   function leave() { stopAll(); stopBoard(); closeModal(); }
   App.onRoute(view => { if (view === 'quiz') enter(); else leave(); });
+  // the site language changed: the page follows it, and a reading in progress stops (its text has changed)
+  App.onLang((code, initial) => {
+    root.setAttribute('dir', dir()); root.setAttribute('lang', L());
+    if (!loaded) return;
+    if (!initial && ui.screen === 'read' && !ui.pending) {
+      const busy = ['starting', 'recording', 'finishing', 'recorded'].includes(ui.phase);
+      if (busy || ui.result) {
+        stopAll();
+        Object.assign(ui, { phase: 'idle', rec: null, result: null, error: '', recSeconds: 0 });
+        if (busy) setTimeout(() => toast(T('langSwitched')), 50);
+      }
+    }
+    closeModal();
+    if (App.view && App.view() === 'quiz') render();
+  });
   if (App.view && App.view() === 'quiz') enter();
-  window.addEventListener('online', () => { if (ui.pending && App.view() === 'quiz') { ui.error = 'عاد الاتصال — أعد إرسال تسجيلك.'; render(); } });
+  window.addEventListener('online', () => { if (ui.pending && App.view() === 'quiz') { ui.error = T('backOnline'); render(); } });
 })(window.App);
