@@ -20,6 +20,8 @@ window.I18N.fr = {
   backTop: 'Retour en haut',
 
   s_home: 'Accueil', s_map: 'Carte interactive', s_tickets: "Réservation", s_live: 'Caméra en direct',
+  s_story: 'L’histoire de l’initiative', d_story: 'Comment l’idée est née', aGoStory: 'Lire l’histoire',
+  aStory: 'L’initiative est née d’une pratique de lecture qu’un professeur d’arabe applique avec ses élèves ; l’idée du professeur et la créativité des élèves en ont fait « Nos musées racontent notre identité ». Le récit complet se trouve dans la section « L’histoire de l’initiative ».',
   s_quiz: 'Défi de lecture', s_thanks: 'Remerciements', s_sources: 'Sources et références',
   d_home: 'L’initiative et ses objectifs', d_map: 'Les musées de Médine sur la carte', d_tickets: "Liens de réservation officiels des musées", d_live: 'Un flux d’une source autorisée',
   d_quiz: 'Lisez à voix haute, gagnez des médailles', d_thanks: 'Tous ceux qui ont contribué', d_sources: 'Références de nos informations',

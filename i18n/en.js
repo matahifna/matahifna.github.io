@@ -20,6 +20,8 @@ window.I18N.en = {
   backTop: 'Back to top',
 
   s_home: 'Home', s_map: 'Interactive Map', s_tickets: "Ticket Booking", s_live: 'Live Camera',
+  s_story: 'The Initiative’s Story', d_story: 'How the idea began', aGoStory: 'Read the story',
+  aStory: 'The initiative began as a reading practice an Arabic language teacher follows with the students, then grew through the teacher’s idea and the students’ creativity into “Our Museums Speak Our Identity”. The full story is in “The Initiative’s Story” section.',
   s_quiz: 'Reading Challenge', s_thanks: 'Acknowledgements', s_sources: 'Sources & References',
   d_home: 'The initiative and its goals', d_map: 'Madinah’s museums on the map', d_tickets: "The museums’ official booking links", d_live: 'A feed from an authorised source',
   d_quiz: 'Read aloud and earn badges', d_thanks: 'Everyone who contributed', d_sources: 'References for our information',

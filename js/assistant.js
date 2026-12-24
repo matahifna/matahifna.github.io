@@ -48,6 +48,7 @@
     thanksReply: ['شكرا', 'مشكور', 'يعطيك العافيه', 'جزاك الله', 'تسلم', 'thank', 'merci', 'gracias', 'شکریہ', 'جزاک اللہ', '谢谢', '感谢'],
     self: ['من انت', 'وش انت', 'ايش انت', 'عرف بنفسك', 'عرفني بنفسك', 'دليل طيبه', 'اسمك', 'who are you', 'your name', 'what are you', 'qui es tu', 'qui etes vous', 'ton nom', 'quien eres', 'como te llamas', 'آپ کون', 'تم کون', 'آپ کا نام', '你是谁', '你叫什么'],
     about: ['المبادره', 'مبادره', 'فكره الموقع', 'عن الموقع', 'ما هو الموقع', 'متاحفنا تنطق', 'initiative', 'about the site', 'what is this', 'iniciativa', 'a propos', 'منصوبہ', 'منصوبے', 'تعارف', '倡议', '介绍'],
+    story: ['قصه المبادره', 'قصه الموقع', 'قصتكم', 'كيف بدات', 'كيف بدا', 'كيف نشات', 'نشاه المبادره', 'بدايه المبادره', 'فكره المبادره', 'من وين جت الفكره', 'how did it start', 'how did it begin', 'how did the initiative', 'story of the initiative', 'initiative s story', 'story', 'comment l initiative', 'comment a commence', 'histoire de l initiative', 'histoire du projet', 'historia de la iniciativa', 'como empezo', 'como comenzo', 'اقدام کی کہانی', 'کہانی', 'آغاز کیسے', 'کیسے شروع', '倡议的故事', '如何开始', '怎么开始', '故事'],
     goals: ['اهداف', 'هدف', 'رساله المبادره', 'goal', 'aim', 'objective', 'mission', 'objectif', 'objetivo', 'meta', 'mision', 'مقاصد', 'مقصد', 'ہدف', '目标', '使命', '宗旨'],
     competition: ['المسابقه', 'مسابقه', 'ترسيخ القيم', 'الهويه الوطنيه', 'المدرسه', 'مدرسه', 'ثانويه', 'competition', 'contest', 'school', 'concours', 'ecole', 'lycee', 'concurso', 'escuela', 'instituto', 'مقابلہ', 'مقابلے', 'اسکول', '竞赛', '比赛', '学校', '中学'],
     who: ['من صمم', 'من سوى', 'من عمل', 'من اعد', 'من صنع', 'من سوا', 'الطلاب', 'المشاركين', 'الفريق', 'المشرف', 'who made', 'who built', 'who created', 'team', 'students', 'participants', 'supervisor', 'qui a fait', 'qui a cree', 'equipe', 'eleves', 'quien hizo', 'quien creo', 'equipo', 'alumnos', 'participantes', 'کس نے', 'ٹیم', 'طلبہ', 'شرکاء', '谁做', '谁制作', '团队', '学生', '参与者'],
@@ -64,7 +65,7 @@
     theme: ['الوضع الليلي', 'الليلي', 'النهاري', 'داكن', 'dark', 'light mode', 'theme', 'mode sombre', 'sombre', 'modo oscuro', 'oscuro', 'رات کا انداز', 'دن کا انداز', '深色', '浅色', '夜间'],
     sections: ['الاقسام', 'اقسام', 'محتويات', 'القائمه', 'sections', 'section', 'menu', 'pages', 'rubriques', 'secciones', 'حصے', 'حصوں', '栏目', '菜单']
   };
-  const BOOST = { hours: 2.2, quiz: 1.2, thanks: 1.3, self: 1.4, goals: 3 };
+  const BOOST = { hours: 2.2, quiz: 1.2, story: 1.6, thanks: 1.3, self: 1.4, goals: 3 };
   const KW = {};
   Object.keys(RAW).forEach(k => { KW[k] = RAW[k].map(norm); });
 
@@ -199,7 +200,7 @@
     const inAll = keys => L.map(l => keys.map(k => (I[l] && I[l][k]) || '').join(' ')).join(' ');
     const docs = (window.MUSEUMS || []).map(m => ({ id: 'm:' + m.id, text: L.map(l => `${(m.name || {})[l] || ''} ${(m.desc || {})[l] || ''}`).join(' ') }));
     [['about', ['aboutText', 'aAbout']], ['goals', ['goal1', 'goal2', 'goal3', 'goal4', 'goal5', 'goal6']], ['competition', ['aCompetition']],
-      ['who', ['aWho']], ['map', ['aMapHow']], ['videos', ['aVideos']], ['live', ['aLive']], ['quiz', ['aQuiz']], ['thanks', ['aThanks']],
+      ['who', ['aWho']], ['map', ['aMapHow']], ['videos', ['aVideos']], ['live', ['aLive']], ['quiz', ['aQuiz']], ['thanks', ['aThanks']], ['story', ['aStory']],
       ['sources', ['aSources']], ['booking', ['aBooking']], ['lang', ['aLang']], ['theme', ['aTheme']], ['self', ['aSelf']]]
       .forEach(([id, keys]) => docs.push({ id: 'i:' + id, text: inAll(keys) }));
     const df = {};
@@ -407,6 +408,7 @@
       case 'videos': out.paras.push(t('aVideos')); out.actions.push({ label: t('aGoMap'), go: '#/map' }); break;
       case 'live': out.paras.push(t('aLive')); break;
       case 'quiz': out.paras.push(t('aQuiz')); out.actions.push({ label: t('s_quiz'), go: '#/quiz' }); break;
+      case 'story': out.paras.push(t('aStory')); out.actions.push({ label: t('aGoStory'), go: '#/story' }); break;
       case 'thanks': out.paras.push(t('aThanks')); out.actions.push({ label: t('aGoThanks'), go: '#/thanks' }); break;
       case 'sources': out.paras.push(t('aSources')); out.actions.push({ label: t('aGoSources'), go: '#/sources' }); break;
       // booking happens on the museums' official sites, listed in the «حجز التذاكر» section

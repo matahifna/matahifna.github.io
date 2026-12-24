@@ -3,6 +3,7 @@
    To launch a section later: build its view (<section data-view="<id>">) and switch its status to 'ready'. */
 window.SECTIONS = [
   { id: 'home',    icon: 'home',   status: 'ready' },
+  { id: 'story',   icon: 'story',  status: 'ready' },
   { id: 'map',     icon: 'map',    status: 'ready' },
   { id: 'tickets', icon: 'ticket', status: 'ready' },
   { id: 'live',    icon: 'camera', status: 'soon' },

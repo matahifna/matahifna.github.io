@@ -20,6 +20,8 @@ window.I18N.es = {
   backTop: 'Volver arriba',
 
   s_home: 'Inicio', s_map: 'Mapa interactivo', s_tickets: "Reserva de entradas", s_live: 'Cámara en directo',
+  s_story: 'La historia de la iniciativa', d_story: 'Cómo empezó la idea', aGoStory: 'Leer la historia',
+  aStory: 'La iniciativa nació de una práctica de lectura que un profesor de lengua árabe aplica con sus alumnos; la idea del profesor y la creatividad de los alumnos la convirtieron en «Nuestros museos hablan de nuestra identidad». El relato completo está en la sección «La historia de la iniciativa».',
   s_quiz: 'Reto de lectura', s_thanks: 'Agradecimientos', s_sources: 'Fuentes y referencias',
   d_home: 'La iniciativa y sus objetivos', d_map: 'Los museos de Medina en el mapa', d_tickets: "Enlaces oficiales de reserva de los museos", d_live: 'Emisión de una fuente autorizada',
   d_quiz: 'Lee en voz alta y gana medallas', d_thanks: 'Todos los que contribuyeron', d_sources: 'Referencias de la información',
