@@ -19,5 +19,11 @@
     document.querySelectorAll('.goal__n').forEach(el => { el.textContent = App.num(0) + App.num(el.dataset.num); });
   }
 
-  App.onLang(() => { renderMuseums(); renderNumbers(); });
+  // the supervisor's name with its title, from data/thanks.js (the only place names are written)
+  function renderSupervisor() {
+    const T = window.THANKS; if (!T) return;
+    document.querySelectorAll('[data-supervisor]').forEach(el => { el.textContent = App.loc(T.honor).replace('{n}', App.loc(T.supervisor)); });
+  }
+
+  App.onLang(() => { renderMuseums(); renderNumbers(); renderSupervisor(); });
 })(window.App);

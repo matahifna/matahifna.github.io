@@ -66,11 +66,11 @@ main:focus { outline: none; }
 .brand__logo img { width: 100%; height: 100%; object-fit: contain; }
 .brand__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .brand__text strong {
-  font-family: var(--font-display); font-size: 1.24rem; font-weight: 700;
+  font-family: var(--font); font-size: 1.24rem; font-weight: 700;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .brand__text small { font-size: .74rem; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[lang="ur"] .brand__text strong { font-size: 1.05rem; line-height: 1.9; }
+:root[lang="ur"] .brand__text strong { font-size: 1.05rem; line-height: 1.5; }
 :root[lang="ur"] .brand__text small { display: none; }
 
 /* ---------- popovers (⋮ menu, language list) ---------- */
@@ -111,7 +111,7 @@ main:focus { outline: none; }
 .menu__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
 .menu__text strong { font-size: .96rem; font-weight: 600; }
 .menu__text small { font-size: .76rem; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[lang="ur"] .menu__text { line-height: 1.9; }
+:root[lang="ur"] .menu__text { line-height: 1.5; }
 .menu__item.is-current { background: var(--gold-soft); }
 .menu__item.is-current .menu__icon { background: var(--gold-fill); color: var(--gold-ink); }
 .menu__item.is-soon { cursor: default; }
@@ -133,8 +133,6 @@ main:focus { outline: none; }
 .lang__item[aria-checked="true"] { background: var(--gold-soft); font-weight: 700; }
 .lang__item svg { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
 .lang__item[aria-checked="true"] svg { opacity: 1; }
-.lang__item span[lang="ur"] { font-family: "Noto Nastaliq Urdu", "IBM Plex Sans Arabic", serif; line-height: 1.6; }
-.lang__item span[lang="zh"] { font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; }
 
 /* ---------- views ---------- */
 .view--page { padding-top: var(--nav-h); }
@@ -183,9 +181,9 @@ main:focus { outline: none; }
   background: #f7f3ea; border: 1px solid rgba(167, 121, 29, .3); box-shadow: var(--shadow-md);
 }
 .site-footer__logo img { width: 100%; height: auto; border-radius: 10px; }
-.site-footer__brand strong { font-family: var(--font-display); font-size: 1.45rem; display: block; line-height: var(--lh-head); }
+.site-footer__brand strong { font-family: var(--font); font-size: 1.45rem; display: block; line-height: var(--lh-head); }
 .site-footer__brand p { margin: 8px 0 0; color: var(--ink-soft); font-size: .93rem; max-width: 42ch; }
-.site-footer__col h2 { margin: 0 0 14px; font-size: .82rem; font-weight: 700; letter-spacing: .04em; color: var(--gold); font-family: var(--font-body); }
+.site-footer__col h2 { margin: 0 0 14px; font-size: .82rem; font-weight: 700; letter-spacing: .04em; color: var(--gold); font-family: var(--font); }
 .site-footer__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .site-footer__links a { color: var(--ink-soft); font-size: .93rem; transition: color .25s; }
 .site-footer__links a:hover, .site-footer__links a.is-current { color: var(--ink); }

@@ -8,7 +8,8 @@
      awards badges once and feeds the shared leaderboard. The browser never decides a score.
    • PRACTICE (default until the server is set up): the browser's own speech recognition (Chrome, Edge, Safari)
      transcribes the reading on this device; progress stays on this device and never reaches the leaderboard.
-   The final videos are made on the contestant's device: the stage's silent clip + their best recording. */
+   No film or video is ever made from a recording. When all six stages are passed, the contestant writes their
+   three-part name and gets a certificate (image or PDF) made on their own device. */
 (function (App) {
   'use strict';
   const C = window.CHALLENGE, RS = window.ReadingScore;
@@ -44,8 +45,8 @@
   const dir = () => (App.dir ? App.dir() : 'rtl');
   const LOCALE = { ar: 'ar-SA', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', ur: 'ur-PK', zh: 'zh-CN' };
   const SR_LANG = { ar: 'ar-SA', en: 'en-US', fr: 'fr-FR', es: 'es-ES', ur: 'ur-PK', zh: 'zh-CN' };
-  const fontDisplay = l => l === 'ur' ? '"Noto Nastaliq Urdu", serif' : l === 'zh' ? '"Noto Serif SC", "Songti SC", serif' : '"Amiri", Georgia, serif';
-  const fontBody = l => l === 'ur' ? '"Noto Nastaliq Urdu", serif' : l === 'zh' ? '"Noto Sans SC", "Microsoft YaHei", sans-serif' : '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
+  // the site's single font family (css/tokens.css), named here for the certificate canvas
+  const FONT = '"IBM Plex Sans Arabic", "IBM Plex Sans SC", sans-serif';
   const levelOf = res => res.levelKey ? RS.msg(res.levelKey, L()) : res.level;
   const notesOf = res => res.noteKeys ? res.noteKeys.map(k => RS.msg(k, L())) : (res.notes || []);
 
@@ -62,11 +63,9 @@
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',
     check: '<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.9-5.3"/>',
     play: '<path d="M8 5.5v13l10-6.5z"/>',
-    film: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4"/>',
     down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     share: '<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="m8.2 10.8 7-3.6M8.2 13.2l7 3.6"/>',
     cert: '<rect x="3.5" y="4" width="17" height="12.5" rx="2"/><path d="M7 8h10M7 11.5h6"/><circle cx="16.5" cy="16.5" r="2.8"/><path d="m15 18.8-.8 3.2 2.3-1.2 2.3 1.2-.8-3.2"/>',
-    print: '<path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>',
     key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     spark: '<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.9L12 18.2l-1.8-5.5-5.7-1.9L10.2 9z"/>',
@@ -130,7 +129,7 @@
       const r = s.results[n] || { best: null, passed: false, passedAt: null, attempts: [] };
       r.attempts.push({ total: result.total, passed: result.passed, at: new Date().toISOString(), lang: rec.lang });
       const improved = !r.best || result.total > r.best.total;
-      if (improved) { r.best = result; if (rec.blob) await IDB.put('best-' + n, rec.blob); else await IDB.del('best-' + n); }
+      if (improved) r.best = result;
       let newBadge = null;
       if (result.passed && !r.passed) { r.passed = true; r.passedAt = new Date().toISOString(); }
       if (r.passed && !s.badges[n]) { s.badges[n] = r.passedAt || new Date().toISOString(); newBadge = n; }
@@ -139,9 +138,8 @@
       this.write(s);
       return { result, state: s, newBadge, improved };
     },
-    audio: n => IDB.get('best-' + n),
     async leaderboard() { return null; },
-    async reset() { localStorage.removeItem(this.key); for (const s of STAGES) await IDB.del('best-' + s.n); }
+    async reset() { localStorage.removeItem(this.key); }
   };
 
   const RemoteStore = {
@@ -177,15 +175,7 @@
       fd.append('audio', rec.blob, 'reading.' + (rec.blob.type.includes('mp4') ? 'm4a' : rec.blob.type.includes('ogg') ? 'ogg' : 'webm'));
       const j = await this.call('attempt', fd);
       await IDB.del('pending-' + n);
-      if (j.improved) await IDB.put('best-' + n, rec.blob);
       return j;
-    },
-    async audio(n) {
-      const cached = await IDB.get('best-' + n);
-      if (cached) return cached;
-      const j = await this.call('audio-url', { token: this.token, stage: n });
-      const b = await (await fetch(j.url)).blob();
-      await IDB.put('best-' + n, b); return b;
     },
     async leaderboard() {
       const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/leaderboard_top5`, {
@@ -194,7 +184,7 @@
       if (!r.ok) throw new Error('leaderboard');
       return r.json();
     },
-    async reset() { this.token = null; for (const s of STAGES) await IDB.del('best-' + s.n); }
+    async reset() { this.token = null; }
   };
   // legacy anon keys are JWTs (eyJ…) and go in Authorization too; new publishable keys (sb_publishable_…) only in apikey
   function authHeaders() { const k = CFG.supabaseAnonKey; return /^eyJ/.test(k) ? { apikey: k, Authorization: `Bearer ${k}` } : { apikey: k }; }
@@ -202,7 +192,7 @@
 
   /* ======================= state ======================= */
   let S = emptyState();
-  const ui = { screen: 'home', stage: 1, phase: 'idle', result: null, error: '', board: undefined, videos: {} };
+  const ui = { screen: 'home', stage: 1, phase: 'idle', result: null, error: '', board: undefined, cert: null };
   const passedCount = () => STAGES.filter(s => S.results[s.n] && S.results[s.n].passed).length;
   const points = () => STAGES.reduce((a, s) => a + ((S.results[s.n] && S.results[s.n].best && S.results[s.n].passed) ? S.results[s.n].best.total : 0), 0);
   const badgeCount = () => Object.keys(S.badges || {}).length;
@@ -289,7 +279,7 @@
           <p class="rc-langnote">${svg(I.globe)}<span>${T('langNote')}</span></p>
           <div class="rc-cta">
             ${started
-              ? `<button type="button" class="btn btn--primary" data-act="stages">${svg(I.play, 'btn__icon')}<span>${S.completedAt ? T('myAch') : n ? T('cont', { o: ord(n) }) : T('stages')}</span></button>`
+              ? `<button type="button" class="btn btn--primary" data-act="${S.completedAt ? 'final' : 'stages'}">${svg(I.play, 'btn__icon')}<span>${S.completedAt ? T('cf_btn') : n ? T('cont', { o: ord(n) }) : T('stages')}</span></button>`
               : `<button type="button" class="btn btn--primary" data-act="begin">${svg(I.play, 'btn__icon')}<span>${T('start')}</span></button>`}
             <button type="button" class="btn btn--ghost" data-act="board">${svg(I.trophy, 'btn__icon')}<span>${T('board')}</span></button>
             ${badgeCount() ? `<button type="button" class="btn btn--ghost" data-act="badges">${svg(I.medal, 'btn__icon')}<span>${T('myBadgesN', { n: badgeCount(), t: TOTAL })}</span></button>` : ''}
@@ -323,7 +313,7 @@
       <div class="rc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${TOTAL}" aria-valuenow="${p}" aria-label="${esc(T('progressAria'))}">
         <span style="width:${(p / TOTAL) * 100}%"></span><b>${T('progress', { p, t: TOTAL })}</b></div>
       ${S.completedAt ? `<div class="rc-champ-banner">${badgeImg(6)}<div><b>${esc(champion())}</b><span>${T('champBanner')}</span></div>
-        <button type="button" class="btn btn--primary" data-act="final">${T('myAch')}</button></div>` : ''}
+        <button type="button" class="btn btn--primary" data-act="final">${T('cf_btn')}</button></div>` : ''}
       <ol class="rc-path">
         ${STAGES.map(s => {
           const st = stageStatus(s.n), r = S.results[s.n], best = r && r.best;
@@ -369,11 +359,9 @@
       <p class="rc-honest">${T('honest')}</p>
       <div class="rc-result__acts">
         <button type="button" class="btn btn--ghost" data-act="retry">${svg(I.redo, 'btn__icon')}<span>${T('retry')}</span></button>
-        ${r && r.passed && !dictMode() ? `<button type="button" class="btn btn--ghost" data-act="make-video" data-n="${n}">${svg(I.film, 'btn__icon')}<span>${best && best.total !== res.total ? T('filmBest') : T('filmMake')}</span></button>` : ''}
         ${r && r.passed && n < TOTAL ? `<button type="button" class="btn btn--primary" data-act="open" data-n="${n + 1}">${svg(I.send, 'btn__icon')}<span>${T('stageO', { o: ord(n + 1) })}</span></button>` : ''}
-        ${r && r.passed && n === TOTAL && S.completedAt ? `<button type="button" class="btn btn--primary" data-act="final">${svg(I.trophy, 'btn__icon')}<span>${T('myAch')}</span></button>` : ''}
+        ${r && r.passed && n === TOTAL && S.completedAt ? `<button type="button" class="btn btn--primary" data-act="final">${svg(I.trophy, 'btn__icon')}<span>${T('cf_btn')}</span></button>` : ''}
       </div>
-      ${dictMode() ? '' : `<div class="rc-video" data-video="${n}">${videoBlock(n)}</div>`}
     </section>`;
   }
 
@@ -449,30 +437,37 @@
         </div>
         <ul class="rc-final__badges">${BADGES.map(b => `<li>${badgeImg(b.n)}<span>${esc(badgeName(b))}</span></li>`).join('')}</ul>
         <div class="rc-cta rc-cta--center">
-          <button type="button" class="btn btn--primary" data-act="cert">${svg(I.cert, 'btn__icon')}<span>${T('cert')}</span></button>
-          <button type="button" class="btn btn--ghost" data-act="cert-pdf">${svg(I.print, 'btn__icon')}<span>${T('certPdf')}</span></button>
           <button type="button" class="btn btn--ghost" data-act="share">${svg(I.share, 'btn__icon')}<span>${T('shareBtn')}</span></button>
           <button type="button" class="btn btn--ghost" data-act="board">${svg(I.trophy, 'btn__icon')}<span>${T('board')}</span></button>
         </div>
       </header>
-      <h2 class="rc-final__h">${T('films')}</h2>
-      ${dictMode() ? `<p class="rc-soft">${T('filmsDict')}</p>` : `
-      <p class="rc-final__p">${T('filmsNote')}</p>
-      <ol class="rc-films">${STAGES.map(s => `<li class="rc-film"><div class="rc-film__head"><b>${T('stageO', { o: ord(s.n) })}</b><span>${esc(stageTitle(s))}</span><em>${(S.results[s.n] && S.results[s.n].best) ? S.results[s.n].best.total : '—'} / 100</em></div>
-        <div class="rc-video" data-video="${s.n}">${videoBlock(s.n)}</div></li>`).join('')}</ol>`}
+      <section class="rc-cert" aria-labelledby="rcCertT">
+        <h2 class="rc-final__h" id="rcCertT">${T('cf_title')}</h2>
+        <div data-cert>${certBlock()}</div>
+      </section>
       <p class="rc-back-home"><button type="button" class="rc-link" data-act="stages">${T('backStages')}</button></p>
     </section>`;
   }
 
-  function videoBlock(n) {
-    const v = ui.videos[n], s = STAGES[n - 1];
-    if (!v) return `<button type="button" class="btn btn--ghost btn--sm" data-act="make-video" data-n="${n}">${svg(I.film, 'btn__icon')}<span>${T('makeFilm')}</span></button>`;
-    if (v.busy) return `<div class="rc-vprog"><span style="width:${Math.round(v.p * 100)}%"></span></div><p class="rc-vnote">${T('filmBusy', { p: Math.round(v.p * 100) })}</p>`;
-    if (v.error) return `<p class="rc-error">${esc(v.error)}</p><button type="button" class="btn btn--ghost btn--sm" data-act="make-video" data-n="${n}">${T('tryAgain')}</button>`;
-    const ext = v.blob.type.includes('mp4') ? 'mp4' : 'webm';
-    return `<video class="rc-player" controls playsinline src="${esc(v.url)}" poster="${esc(s.poster)}"></video>
-      <div class="rc-video__acts"><a class="btn btn--primary btn--sm" href="${esc(v.url)}" download="${esc(T('fileFilm', { n }))}.${ext}">${svg(I.down, 'btn__icon')}<span>${T('download')}</span></a>
-      <small>${T('stageO', { o: ord(n) })} · ${esc(stageTitle(s))} · ${(S.results[n] && S.results[n].best) ? S.results[n].best.total : ''} / 100${ext === 'webm' ? ' · ' + T('webm') : ''}</small></div>`;
+  // the certificate panel: congratulations + name form, then the finished certificate with its download buttons
+  function certBlock() {
+    const saved = certSaved(), c = ui.cert || {};
+    if (!saved || c.editing) return `<form class="rc-cert__form" data-form="cert" novalidate>
+        <p class="rc-cert__congrats">${svg(I.trophy)}<span>${T('cf_congrats')}</span></p>
+        <p class="rc-cert__ask">${T('cf_ask')}</p>
+        <label class="rc-field"><span>${T('cf_name')}</span><input name="full" maxlength="60" autocomplete="name" required placeholder="${esc(T('cf_ph'))}" value="${esc(saved ? saved.name : '')}"></label>
+        <p class="rc-error" data-err role="alert"${c.error ? '' : ' hidden'}>${esc(c.error || '')}</p>
+        <button type="submit" class="btn btn--primary rc-big">${svg(I.cert, 'btn__icon')}<span>${T('cf_issue')}</span></button>
+        <p class="rc-cert__note">${T('cf_local')}</p>
+      </form>`;
+    if (c.error) return `<p class="rc-error" role="alert">${esc(c.error)}</p><div class="rc-cta rc-cta--center"><button type="button" class="btn btn--primary" data-act="cert-retry">${svg(I.redo, 'btn__icon')}<span>${T('retry')}</span></button></div>`;
+    if (!c.url) return `<div class="rc-cert__wait"><span class="rc-spinner" aria-hidden="true"></span><p>${T('cf_busy')}</p></div>`;
+    return `<img class="rc-cert__img" src="${esc(c.url)}" width="3000" height="2000" alt="${esc(T('cf_alt', { name: saved.name }))}">
+      <div class="rc-cta rc-cta--center">
+        <button type="button" class="btn btn--primary" data-act="cert-pdf">${svg(I.down, 'btn__icon')}<span>${T('cf_pdf')}</span></button>
+        <button type="button" class="btn btn--primary" data-act="cert-png">${svg(I.down, 'btn__icon')}<span>${T('cf_png')}</span></button>
+        <button type="button" class="btn btn--ghost" data-act="cert-edit">${T('cf_edit')}</button>
+      </div>`;
   }
 
   function render() {
@@ -481,12 +476,12 @@
       : ui.screen === 'final' && S.participant && S.completedAt ? finalHtml()
       : homeHtml();
     root.innerHTML = html + fabHtml();
-    if (ui.screen === 'final') confetti();
+    if (ui.screen === 'final' && S.completedAt) { confetti(); buildCert(); }
     if (ui.phase === 'recording') drawMeterLoop();
   }
   const fabHtml = () => S.participant && ui.screen !== 'read' ? `<button type="button" class="rc-fab" data-act="badges" aria-label="${esc(T('myBadges'))}">${svg(I.medal)}<span>${T('myBadges')}</span><b>${badgeCount()}/${TOTAL}</b></button>` : '';
   function go(screen, extra) { Object.assign(ui, { screen }, extra || {}); render(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }
-  function refreshVideo(n) { root.querySelectorAll(`[data-video="${n}"]`).forEach(el => { el.innerHTML = videoBlock(n); }); }
+  function refreshCert() { root.querySelectorAll('[data-cert]').forEach(el => { el.innerHTML = certBlock(); }); }
 
   /* ======================= modals ======================= */
   function nameModal() {
@@ -499,7 +494,7 @@
           <p>${svg(I.mic)}${T('consent')}</p>
           <ul>
             ${ONLINE ? `<li>${T('cOn1')}</li><li>${T('cOn2')}</li>` : `<li>${T('cOff1')}</li><li>${T('cOff2')}</li>`}
-            <li>${T('cFilms')}</li>
+            <li>${T('cNoFilm')}</li>
           </ul>
         </div>
         <p class="rc-error" data-err hidden></p>
@@ -529,7 +524,7 @@
         ${champ ? `<p class="rc-champ">${svg(I.trophy)}${T('champDone', { c: esc(champion()) })}</p>` : ''}
         <div class="rc-modal__acts">
           <button type="button" class="btn btn--ghost" data-act="close-modal">${T('continueBtn')}</button>
-          ${champ ? `<button type="button" class="btn btn--primary" data-act="final">${T('myAch')}</button>` : n < TOTAL ? `<button type="button" class="btn btn--primary" data-act="open" data-n="${n + 1}">${T('stageO', { o: ord(n + 1) })}</button>` : ''}
+          ${champ ? `<button type="button" class="btn btn--primary" data-act="final">${T('cf_btn')}</button>` : n < TOTAL ? `<button type="button" class="btn btn--primary" data-act="open" data-n="${n + 1}">${T('stageO', { o: ord(n + 1) })}</button>` : ''}
         </div>
       </div>`, 'rc-modal--celebrate');
     if (!reduce) burst(modal.querySelector('.rc-modal__card'));
@@ -645,7 +640,6 @@
     try {
       const out = await Store.submit(n, R);
       S = out.state; ui.result = out.result; ui.phase = 'done';
-      if (out.improved !== false) { delete ui.videos[n]; }
       render();
       const res = document.querySelector('.rc-result'); if (res) res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       if (out.newBadge) setTimeout(() => celebrate(out.newBadge), reduce ? 0 : 450);
@@ -722,132 +716,117 @@
     if (ui.phase === 'recording') ui.phase = 'idle';
   }
 
-  /* ======================= canvas text helpers (film + certificate) ======================= */
+  /* ======================= certificate (made on this device, only after the six stages) =======================
+     assets/img/certificate-bg.jpg is the team's own certificate design with its lettering removed; the words are
+     written here in the site font and in the visitor's language. Template size 2000 × 1333, drawn 1.5 times larger. */
+  const CERT_KEY = 'rc-cert';
+  const pid = () => S.participant ? String(S.participant.id || S.participant.startedAt) : '';
+  function certSaved() {
+    try { const c = JSON.parse(localStorage.getItem(CERT_KEY) || 'null'); return c && c.pid === pid() && c.name ? c : null; } catch (e) { return null; }
+  }
+  const allPassed = st => !!(st && st.participant && st.completedAt && STAGES.every(s => st.results[s.n] && st.results[s.n].passed));
+  function checkFullName(raw) {
+    const name = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (name.length > 60) return { error: T('cf_long') };
+    const han = /^[\p{Script=Han}·]{2,}$/u.test(name);            // a Chinese name is written without spaces
+    if (!han && name.split(' ').filter(w => w.replace(/[^\p{L}]/gu, '').length > 1).length < 3) return { error: T('cf_three') };
+    if (!/^[\p{L}\p{M} .'’·\-]+$/u.test(name)) return { error: T('n_chars') };
+    const flat = name.split(' ').map(w => RS.normWord(w));
+    if (BAD.some(b => flat.includes(RS.normWord(b)))) return { error: T('n_bad') };
+    return { name };
+  }
+  async function issueCert(raw) {
+    const c = checkFullName(raw);
+    if (c.error) return c.error;
+    let fresh;
+    try { fresh = await Store.load(); } catch (e) { return e.message || T('cf_fail'); }   // connected mode: the server confirms the six stages
+    if (!allPassed(fresh)) return T('cf_notyet');
+    S = fresh;
+    const old = certSaved();
+    try { localStorage.setItem(CERT_KEY, JSON.stringify({ pid: pid(), name: c.name, at: (old && old.at) || new Date().toISOString() })); } catch (e) { return T('cf_fail'); }
+    ui.cert = null; refreshCert(); buildCert();
+    return '';
+  }
   // shrink the font until the line fits; returns the size used
-  function fitText(g, text, weight, size, family, maxW) {
+  function fitText(g, text, weight, size, maxW) {
     let s = size;
-    do { g.font = `${weight} ${s}px ${family}`; if (g.measureText(text).width <= maxW) break; s -= 2; } while (s > 12);
+    do { g.font = `${weight} ${s}px ${FONT}`; if (g.measureText(text).width <= maxW) break; s -= 1; } while (s > 12);
     return s;
   }
-  const loadFonts = (l, list) => Promise.all(list.map(([w, s, fam]) => document.fonts.load(`${w} ${s}px ${fam}`).catch(() => {})));
-
-  /* ======================= film: stage clip + best recording (made on this device) ======================= */
-  async function makeVideo(n) {
-    const s = STAGES[n - 1];
-    ui.videos[n] = { busy: true, p: 0 }; refreshVideo(n);
-    try {
-      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error(T('v_noSupport'));
-      const audioBlob = await Store.audio(n);
-      if (!audioBlob && dictMode()) throw new Error(T('v_dict'));
-      if (!audioBlob) throw new Error(T('v_noAudio'));
-      const blob = await compose({ clip: s.clip, audio: audioBlob, n, title: stageTitle(s), name: S.participant.name, score: S.results[n].best.total, onProgress: p => { ui.videos[n].p = p; refreshVideo(n); } });
-      ui.videos[n] = { blob, url: URL.createObjectURL(blob) };
-      if (ONLINE) RemoteStore.call('video', { token: RemoteStore.token, stage: n }).catch(() => {});
-    } catch (e) { ui.videos[n] = { error: e.message || T('v_fail') }; }
-    refreshVideo(n);
-  }
-  async function compose({ clip, audio, n, title, name, score, onProgress }) {
-    const W = 1280, H = 720, lang = L(), rtl = dir() === 'rtl';
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const buf = await ctx.decodeAudioData(await audio.arrayBuffer());
-    const v = document.createElement('video');
-    v.src = clip; v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
-    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error(T('v_clip'))); v.load(); });
-    // fit the clip to the reading: gentle speed change (±20%), then freeze on the last frame or end with a fade
-    const rate = Math.max(0.8, Math.min(1.25, v.duration / buf.duration));
-    v.playbackRate = rate;
-    const total = buf.duration + 1.4;
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const g = cv.getContext('2d');
-    const fb = fontBody(lang), fd = fontDisplay(lang);
-    await loadFonts(lang, [['700', 22, fb], ['500', 22, fb], ['700', 34, fd]]);
-    const line = T('ov_line', { o: ord(n) }), voice = T('ov_voice', { name, s: score });
-    const dest = ctx.createMediaStreamDestination();
-    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(dest);
-    const out = cv.captureStream(30);
-    out.addTrack(dest.stream.getAudioTracks()[0]);
-    const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-    const mr = new MediaRecorder(out, mime ? { mimeType: mime, videoBitsPerSecond: 3500000, audioBitsPerSecond: 128000 } : undefined);
-    const parts = []; mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-    const done = new Promise(res => { mr.onstop = res; });
-    // the title side follows the reading direction; the voice credit sits on the other side
-    const xT = rtl ? W - 48 : 48, xV = rtl ? 48 : W - 48;
-    function draw(t) {
-      const vw = v.videoWidth || W, vh = v.videoHeight || H, sc = Math.max(W / vw, H / vh);
-      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-      g.drawImage(v, (W - vw * sc) / 2, (H - vh * sc) / 2, vw * sc, vh * sc);
-      const grd = g.createLinearGradient(0, H - 170, 0, H); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(8,30,22,.85)');
-      g.fillStyle = grd; g.fillRect(0, H - 170, W, 170);
-      g.direction = rtl ? 'rtl' : 'ltr';
-      g.textAlign = rtl ? 'right' : 'left'; g.fillStyle = '#FBE7A1';
-      fitText(g, line, '700', 22, fb, W * 0.6); g.fillText(line, xT, H - 96);
-      g.fillStyle = '#FFFFFF'; fitText(g, title, '700', 34, fd, W * 0.62); g.fillText(title, xT, H - 52);
-      g.textAlign = rtl ? 'left' : 'right'; g.fillStyle = '#F7F2E7';
-      fitText(g, voice, '500', 22, fb, W * 0.3); g.fillText(voice, xV, H - 52);
-      const fade = t < 0.6 ? 1 - t / 0.6 : t > total - 1 ? Math.min(1, (t - (total - 1)) / 1) : 0;
-      if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
-    }
-    mr.start(500);
-    const start = ctx.currentTime + 0.15;
-    src.start(start);
-    await new Promise(r => setTimeout(r, 150));
-    v.currentTime = 0; await v.play().catch(() => {});
-    await new Promise(resolve => {
-      const step = () => {
-        const t = ctx.currentTime - start;
-        draw(Math.max(0, t));
-        onProgress && onProgress(Math.min(1, Math.max(0, t / total)));
-        if (t >= total) return resolve();
-        setTimeout(step, 1000 / 30);
-      };
-      step();
-    });
-    v.pause(); mr.stop(); await done; ctx.close();
-    return new Blob(parts, { type: (mr.mimeType || 'video/webm').split(';')[0] });
-  }
-
-  /* ======================= certificate ======================= */
   const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
-  async function certificate() {
-    const W = 2000, H = 1414, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'), lang = L(), rtl = dir() === 'rtl', fd = fontDisplay(lang), fb = fontBody(lang), maxW = W - 360;
-    await loadFonts(lang, [['700', 80, fd], ['400', 40, fd], ['600', 40, fb], ['400', 30, fb]]);
-    g.fillStyle = '#F7F2E7'; g.fillRect(0, 0, W, H);
-    const rg = g.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 1100); rg.addColorStop(0, 'rgba(255,255,255,.7)'); rg.addColorStop(1, 'rgba(214,163,46,.10)');
-    g.fillStyle = rg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#174B37'; g.lineWidth = 18; g.strokeRect(40, 40, W - 80, H - 80);
-    g.strokeStyle = '#D6A32E'; g.lineWidth = 5; g.strokeRect(74, 74, W - 148, H - 148);
-    g.lineWidth = 2; g.strokeRect(92, 92, W - 184, H - 184);
-    const star = (x, y, r) => { g.save(); g.translate(x, y); g.fillStyle = '#D6A32E'; for (let k = 0; k < 2; k++) { g.save(); g.rotate(k * Math.PI / 4); g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } g.fillStyle = '#174B37'; g.beginPath(); g.arc(0, 0, r * 0.62, 0, Math.PI * 2); g.fill(); g.restore(); };
-    [[150, 150], [W - 150, 150], [150, H - 150], [W - 150, H - 150]].forEach(([x, y]) => star(x, y, 34));
-    try { const logo = await loadImg('assets/brand/logo-mark.jpg'); const lh = 230, lw = lh * logo.width / logo.height; g.drawImage(logo, (W - lw) / 2, 120, lw, lh); } catch (e) {}
-    g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = 'center';
-    const k = lang === 'ur' ? 0.74 : 1;   // Nastaliq letters are much taller than Naskh or Latin at the same size
-    const put = (text, y, weight, size, family, color) => { g.fillStyle = color; fitText(g, text, weight, Math.round(size * k), family, maxW); g.fillText(text, W / 2, y); };
-    put(T('ce_title'), 470, '700', 96, fd, '#174B37');
-    put(T('ce_attest', { brand: brand() }), 570, '400', 44, fd, '#5b4a2a');
-    put(S.participant.name, 720, '700', 120, fd, '#9A6A12');
-    g.strokeStyle = '#D6A32E'; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 - 420, 760); g.lineTo(W / 2 + 420, 760); g.stroke();
-    put(T('ce_done', { p: points() }), 850, '400', 46, fd, '#2b2b2b');
-    put(T('ce_title2', { c: champion() }), 920, '400', 46, fd, '#2b2b2b');
-    const imgs = await Promise.all(BADGES.map(b => loadImg(b.img).catch(() => null)));
-    const bs = 150, gap = 40, bx = (W - (bs * 6 + gap * 5)) / 2;
-    imgs.forEach((im, i) => { if (im) g.drawImage(im, rtl ? W - bx - bs - i * (bs + gap) : bx + i * (bs + gap), 980, bs, bs); });
-    let hijri = '', greg = '';
-    const d = new Date(S.completedAt || Date.now());
-    try { hijri = new Intl.DateTimeFormat(`${LOCALE[lang]}-u-ca-islamic-umalqura-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) {}
-    greg = fmtDate(d.toISOString());
-    put(T('ce_date', { d: `${hijri}${hijri && greg ? ' — ' : ''}${greg}` }), 1230, '600', 36, fb, '#174B37');
-    put(T('ce_footer', { brand: brand() }), 1290, '400', 30, fb, '#7a6a4a');
-    return new Promise(res => cv.toBlob(res, 'image/png'));
+  async function drawCert(info) {
+    const K = 1.5, cv = document.createElement('canvas'); cv.width = 2000 * K; cv.height = 1333 * K + 0.5 | 0;
+    const g = cv.getContext('2d'), lang = L(), rtl = dir() === 'rtl';
+    const GREEN = '#123c2c', GOLD = '#a06a17', INK = '#2b2620', BRICK = '#a8472b';
+    const day = new Date(info.at), fmt = x => { try { return new Intl.DateTimeFormat(`${LOCALE[lang]}-u-ca-${x}-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' }).format(day); } catch (e) { return ''; } };
+    const words = {
+      init: T('ce_init', { i: App.t('mainInit') }), proj: App.t('compName'), brand: brand(), title: T('ce_title'), attest: T('ce_attest', { brand: brand() }),
+      b1: T('ce_b1'), b2: T('ce_b2'), thanks: T('ce_thanks'), issued: T('ce_issued'), greg: fmt('gregory'), hl: T('ce_hijri'), hijri: fmt('islamic-umalqura')
+    };
+    const all = Object.values(words).join(' ') + info.name;
+    await Promise.all([400, 500, 600, 700].map(w => Promise.all(['IBM Plex Sans Arabic', 'IBM Plex Sans SC'].map(f => document.fonts.load(`${w} 40px "${f}"`, all).catch(() => {})))));
+    const [bg, logo] = await Promise.all([loadImg('assets/img/certificate-bg.jpg'), loadImg('assets/brand/logo-emblem.png')]);
+    g.scale(K, K); g.imageSmoothingQuality = 'high';
+    g.drawImage(bg, 0, 0, 2000, 1334);
+    g.direction = rtl ? 'rtl' : 'ltr';
+    const put = (text, x, y, weight, size, color, maxW, align) => { g.fillStyle = color; g.textAlign = align || 'center'; fitText(g, text, weight, size, maxW); g.fillText(text, x, y); };
+    // head: the logo, then the main initiative, the project under it, and the name of this work
+    const head = [[words.init, 700, 42, GREEN, 92], [words.proj, 600, 27, GOLD, 138], [words.brand, 600, 25, BRICK, 178]];
+    const lh = 158, lw = lh * logo.width / logo.height, gap = 28, maxT = 620;
+    const tw = Math.max(...head.map(([t, w, z]) => { fitText(g, t, w, z, maxT); return g.measureText(t).width; }));
+    const x0 = 1000 - (lw + gap + tw) / 2;                             // the emblem leads, on the side reading starts from
+    g.drawImage(logo, rtl ? x0 + tw + gap : x0, 38, lw, lh);
+    head.forEach(([t, w, z, col, y]) => put(t, rtl ? x0 + tw : x0 + lw + gap, y, w, z, col, maxT, rtl ? 'right' : 'left'));
+    put(words.title, 1000, 400, 700, 118, GREEN, 1240);
+    put(words.attest, 1000, 545, 500, 42, INK, 1330);
+    g.textBaseline = 'middle'; put(info.name, 1000, 667, 700, 72, GREEN, 1120); g.textBaseline = 'alphabetic';
+    put(words.b1, 1000, 808, 500, 39, INK, 1240);
+    put(words.b2, 1000, 868, 500, 39, INK, 1240);
+    put(words.thanks, 1000, 968, 700, 42, GOLD, 900);
+    const first = rtl ? 1241 : 759, second = rtl ? 759 : 1241;
+    put(words.issued, first, 1052, 600, 23, GOLD, 240); put(words.greg, first, 1090, 600, 27, INK, 250);
+    if (words.hijri) { put(words.hl, second, 1052, 600, 23, GOLD, 240); put(words.hijri, second, 1090, 600, 27, INK, 250); }
+    return cv;
+  }
+  const toBlob = (cv, type, qual) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('blob')), type, qual));
+  let certJob = 0;
+  async function buildCert() {
+    const info = certSaved();
+    if (!info || !allPassed(S) || (ui.cert && (ui.cert.url || ui.cert.editing))) return;
+    const job = ++certJob;
+    try {
+      const cv = await drawCert(info), png = await toBlob(cv, 'image/png');
+      if (job !== certJob) return;
+      ui.cert = { canvas: cv, png, url: URL.createObjectURL(png) };
+    } catch (e) { if (job !== certJob) return; ui.cert = { error: T('cf_fail') }; }
+    refreshCert();
+  }
+  function dropCert() { certJob++; if (ui.cert && ui.cert.url) URL.revokeObjectURL(ui.cert.url); ui.cert = null; }
+  // a one-page A4 landscape PDF holding the certificate picture
+  async function certPdf() {
+    const cv = ui.cert.canvas, jpg = new Uint8Array(await (await toBlob(cv, 'image/jpeg', 0.95)).arrayBuffer());
+    const W = 841.89, H = 595.28, m = 24, w = W - 2 * m, h = w * cv.height / cv.width, y = (H - h) / 2, enc = new TextEncoder();   // a white margin all round, inside what home printers can print
+    const parts = [], at = []; let size = 0;
+    const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); size += b.length; };
+    const draw = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${m} ${y.toFixed(2)} cm /C Do Q`;
+    add('%PDF-1.4\n');
+    [['<< /Type /Catalog /Pages 2 0 R >>'], ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
+      [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /C 4 0 R >> >> /Contents 5 0 R >>`],
+      [`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream'],
+      [`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`]
+    ].forEach((o, i) => { at.push(size); add(`${i + 1} 0 obj\n`); o.forEach(add); add('\nendobj\n'); });
+    const xref = size;
+    add(`xref\n0 6\n0000000000 65535 f \n${at.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(parts, { type: 'application/pdf' });
   }
   async function downloadCert(pdf) {
-    const blob = await certificate(); const url = URL.createObjectURL(blob), file = T('ce_file') + '.png';
-    if (!pdf) { const a = document.createElement('a'); a.href = url; a.download = file; document.body.appendChild(a); a.click(); a.remove(); return; }
-    const w = window.open('', '_blank');
-    if (!w) { const a = document.createElement('a'); a.href = url; a.download = file; a.click(); return; }
-    w.document.write(`<!doctype html><html lang="${L()}" dir="${dir()}"><head><title>${esc(T('ce_doc'))}</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;height:100%}img{width:100%;height:100%;object-fit:contain}</style></head><body><img src="${url}" onload="setTimeout(function(){print()},300)"></body></html>`);
-    w.document.close();
+    if (!allPassed(S) || !ui.cert || !ui.cert.canvas) return;
+    try {
+      const url = URL.createObjectURL(pdf ? await certPdf() : ui.cert.png), a = document.createElement('a');
+      a.href = url; a.download = `${T('ce_file')}.${pdf ? 'pdf' : 'png'}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (e) { toast(T('cf_fail')); }
   }
   async function share() {
     const text = T('sh_text', { brand: brand(), p: points(), c: champion() });
@@ -932,12 +911,13 @@
       case 'copy-code': try { await navigator.clipboard.writeText(modal.querySelector('.rc-codebox').value); toast(T('codeCopied')); } catch (x) { modal.querySelector('.rc-codebox').select(); } break;
       case 'close-modal': closeModal(); break;
       case 'final': closeModal(); go('final'); break;
-      case 'make-video': makeVideo(n); break;
-      case 'cert': downloadCert(false); break;
+      case 'cert-png': downloadCert(false); break;
       case 'cert-pdf': downloadCert(true); break;
+      case 'cert-edit': dropCert(); ui.cert = { editing: true }; refreshCert(); { const i = root.querySelector('[data-form="cert"] input'); if (i) i.focus(); } break;
+      case 'cert-retry': dropCert(); refreshCert(); buildCert(); break;
       case 'share': share(); break;
       case 'reset':
-        if (confirm(T('resetConfirm'))) { await Store.reset(); S = emptyState(); ui.videos = {}; go('home'); }
+        if (confirm(T('resetConfirm'))) { await Store.reset(); S = emptyState(); dropCert(); try { localStorage.removeItem(CERT_KEY); } catch (x) {} go('home'); }
         break;
     }
   });
@@ -948,6 +928,13 @@
       const err = f.querySelector('[data-err]'), c = checkName(f.elements.name.value);
       if (c.error) { err.hidden = false; err.textContent = c.error; f.elements.name.focus(); return; }
       err.hidden = true; begin(c.name);
+    }
+    if (f.dataset.form === 'cert') {
+      e.preventDefault();
+      const err = f.querySelector('[data-err]'), btn = f.querySelector('[type=submit]');
+      btn.disabled = true;
+      const msg = await issueCert(f.elements.full.value);
+      if (msg) { err.hidden = false; err.textContent = msg; btn.disabled = false; f.elements.full.focus(); }
     }
     if (f.dataset.form === 'resume') {
       e.preventDefault();
@@ -965,6 +952,7 @@
     root.setAttribute('dir', dir()); root.setAttribute('lang', L());
     if (!loaded) {
       loaded = true;
+      for (const s of STAGES) IDB.del('best-' + s.n);   // recordings that earlier versions kept on the device to make films
       const q = new URLSearchParams(location.search).get('resume');
       if (q && ONLINE) {
         try { S = await RemoteStore.resume(q); ui.screen = 'stages'; } catch (e) { toast(T('badLink')); }
@@ -997,6 +985,7 @@
       }
     }
     closeModal();
+    dropCert();                                       // the certificate is rewritten in the new language
     if (App.view && App.view() === 'quiz') render();
   });
   if (App.view && App.view() === 'quiz') enter();

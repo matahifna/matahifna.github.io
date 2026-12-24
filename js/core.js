@@ -16,8 +16,8 @@ window.App = window.App || {};
     { code: 'en', name: 'English', dir: 'ltr', locale: 'en-GB' },
     { code: 'fr', name: 'Français', dir: 'ltr', locale: 'fr-FR' },
     { code: 'es', name: 'Español', dir: 'ltr', locale: 'es-ES' },
-    { code: 'ur', name: 'اردو', dir: 'rtl', locale: 'ur-PK', fonts: 'family=Noto+Nastaliq+Urdu:wght@400;600;700' },
-    { code: 'zh', name: '中文', dir: 'ltr', locale: 'zh-CN', fonts: 'family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700' }
+    { code: 'ur', name: 'اردو', dir: 'rtl', locale: 'ur-PK' },
+    { code: 'zh', name: '中文', dir: 'ltr', locale: 'zh-CN', fonts: ['Regular', 'SemiBold', 'Bold'] }
   ];
   App.LANGS = LANGS;
   const meta = code => LANGS.find(l => l.code === code) || LANGS[0];
@@ -26,22 +26,23 @@ window.App = window.App || {};
   App.lang = () => lang;
   App.dir = () => meta(lang).dir;
 
-  // load i18n/<code>.js and that language's fonts once, on demand
+  // load i18n/<code>.js (and the Chinese letters of the site font) once, on demand
   const loaded = {};
   function loadLang(code) {
     if (window.I18N && window.I18N[code]) return Promise.resolve();
     if (!loaded[code]) loaded[code] = new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = `i18n/${code}.js`; s.onload = res; s.onerror = rej;
+      s.src = `i18n/${code}.js?v=20261224a`; s.onload = res; s.onerror = rej;
       document.head.appendChild(s);
     });
     const m = meta(code);
-    if (m.fonts && !document.querySelector(`link[data-font="${code}"]`)) {
+    // the site uses one family everywhere: IBM Plex Sans. Its Chinese cut is a separate download, loaded only for Chinese
+    if (m.fonts && !document.querySelector(`link[data-font="${code}"]`)) m.fonts.forEach(w => {
       const l = document.createElement('link');
       l.rel = 'stylesheet'; l.dataset.font = code;
-      l.href = `https://fonts.googleapis.com/css2?${m.fonts}&display=swap`;
+      l.href = `https://cdn.jsdelivr.net/npm/@ibm/plex-sans-sc@1.1.0/fonts/split/woff2/hinted/IBMPlexSansSC-${w}.css`;
       document.head.appendChild(l);
-    }
+    });
     return loaded[code];
   }
 

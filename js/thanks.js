@@ -1,6 +1,6 @@
 /* «الشكر والتقدير» view.
    The view is built from data/thanks.js when the visitor opens #/thanks and emptied when they leave,
-   so personal names exist in the page only while this section is shown (names rule). */
+   so the students' names exist in the page only while this section is shown (names rule). */
 (function (App) {
   'use strict';
   const T = window.THANKS;
@@ -131,7 +131,7 @@
             <li class="reveal"><article class="patron patron--school">
               <span class="patron__icon">${svg(I.school)}</span>
               <p class="patron__kind">${esc(t.schoolKind)}</p>
-              <h3 class="patron__name">${esc(App.t('schoolName'))}</h3>
+              <h3 class="patron__name">${esc(t.schoolName.replace('{school}', App.t('schoolName')))}</h3>
               <p class="patron__text">${esc(t.schoolText)}</p>
             </article></li>
             <li class="reveal" style="--d:.08s"><article class="patron patron--comp">

@@ -54,9 +54,10 @@
   --hero-veil: linear-gradient(180deg, rgba(14, 12, 9, .55) 0%, rgba(14, 12, 9, .35) 35%, rgba(14, 12, 9, .78) 100%);
 
 
-  /* type: set per language by [lang] below */
-  --font-body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
-  --font-display: "Amiri", "IBM Plex Sans Arabic", "Traditional Arabic", serif;
+  /* type: ONE family for the whole site (a competition rule): IBM Plex Sans.
+     The Arabic cut covers Arabic, Urdu and Latin; the SC cut holds the Chinese letters of the same family.
+     Vary size, weight and colour only — never add another family. */
+  --font: "IBM Plex Sans Arabic", "IBM Plex Sans SC", sans-serif;
   --lh-body: 1.8;
   --lh-head: 1.25;
 
@@ -104,21 +105,11 @@
   color-scheme: dark;
 }
 
-/* per-language type */
-:root[lang="en"], :root[lang="fr"], :root[lang="es"] {
-  --font-body: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Amiri", Georgia, serif;
-  --lh-body: 1.7;
-}
-:root[lang="ur"] {
-  --font-body: "Noto Nastaliq Urdu", "IBM Plex Sans Arabic", serif;
-  --font-display: "Noto Nastaliq Urdu", serif;
-  --lh-body: 2.25;
-  --lh-head: 1.9;
-}
-:root[lang="zh"] {
-  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-display: "Noto Serif SC", "Songti SC", serif;
-  --lh-body: 1.85;
-  --lh-head: 1.35;
-}
+/* per-language line heights */
+:root[lang="en"], :root[lang="fr"], :root[lang="es"] { --lh-body: 1.7; }
+:root[lang="ur"] { --lh-body: 1.95; --lh-head: 1.45; }
+:root[lang="zh"] { --lh-body: 1.85; --lh-head: 1.35; }
+
+/* the word 中文 in the language menu, before the full Chinese cut is needed */
+@font-face { font-family: "IBM Plex Sans SC"; font-weight: 400; font-display: swap; unicode-range: U+4E2D; src: url("https://cdn.jsdelivr.net/npm/@ibm/plex-sans-sc@1.1.0/fonts/split/woff2/hinted/IBMPlexSansSC-Regular-094.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans SC"; font-weight: 400; font-display: swap; unicode-range: U+6587; src: url("https://cdn.jsdelivr.net/npm/@ibm/plex-sans-sc@1.1.0/fonts/split/woff2/hinted/IBMPlexSansSC-Regular-093.woff2") format("woff2"); }

@@ -74,7 +74,7 @@ html.is-ready .taibah:not(.is-open) .taibah__ring { animation: taibahPing 2.8s v
 .taibah__avatar { width: 44px; height: 48px; flex-shrink: 0; padding: 3px 5px; border-radius: 999px 999px 10px 10px; background: #f7f3ea; display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(214, 163, 46, .6); }
 .taibah__avatar img { width: 100%; height: 100%; object-fit: contain; }
 .taibah__who { flex: 1; min-width: 0; }
-.taibah__who h2 { margin: 0; font-family: var(--font-display); font-size: 1.2rem; line-height: var(--lh-head); }
+.taibah__who h2 { margin: 0; font-family: var(--font); font-size: 1.2rem; line-height: var(--lh-head); }
 .taibah__role { margin: 0; font-size: .76rem; color: rgba(251, 246, 234, .75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[lang="ur"] .taibah__who h2 { font-size: 1.05rem; }
 .taibah__icon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; color: #fbf6ea; transition: background-color .25s; }
@@ -88,7 +88,7 @@ html.is-ready .taibah:not(.is-open) .taibah__ring { animation: taibahPing 2.8s v
 .taibah__msg { display: flex; }
 .taibah__msg--user { justify-content: flex-end; }
 .taibah__bubble { max-width: 88%; padding: 11px 14px; border-radius: 18px; font-size: .93rem; line-height: 1.75; animation: rise .35s var(--ease) both; }
-:root[lang="ur"] .taibah__bubble { line-height: 2.2; }
+:root[lang="ur"] .taibah__bubble { line-height: 2.1; }
 .taibah__msg--bot .taibah__bubble { background: var(--surface-2); border: 1px solid var(--line); border-start-start-radius: 6px; }
 .taibah__msg--user .taibah__bubble { background: var(--logo-green); color: #fbf6ea; border-start-end-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
 [data-theme="dark"] .taibah__msg--user .taibah__bubble { background: #2a6c52; }

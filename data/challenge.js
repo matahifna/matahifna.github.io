@@ -1,19 +1,19 @@
 /* «تحدي القراءة» — the six stages and six badges.
-   To change a stage later, edit its text / clip here only (no code changes). The Arabic texts (`text`) are exactly
+   To change a stage later, edit its text / poster here only (no code changes). The Arabic texts (`text`) are exactly
    as the team sent them (no diacritics). `t` holds the same text in the other five site languages: faithful
    translations of the Arabic, adding and dropping nothing — have a speaker of each language review them.
    The contestant reads the text in the site language they chose. Numbers are written in words so the speech
    recogniser and the text agree. Order: shortest text first, so the challenge gets harder step by step.
    The server keeps the same texts in the `stages` table (server/supabase/schema.sql: `text` and `texts`) — update both together.
    Stage titles come from the museum names in data/museums.js (already in six languages).
-   clip: silent video (the contestant's voice becomes its sound). poster: its cover image. */
+   poster: the picture shown with the stage. */
 window.CHALLENGE = {
   title: 'تحدي القراءة',
   champion: { ar: 'بطل تحدي القراءة', en: 'Reading Challenge Champion', fr: 'Champion du défi de lecture', es: 'Campeón del Reto de lectura', ur: 'ریڈنگ چیلنج کا چیمپئن', zh: '朗读挑战冠军' },
   stages: [
     {
       n: 1, museum: 'nabawi-architecture', title: 'متحف عمارة المسجد النبوي',
-      clip: 'challenge/clips/stage-1.mp4', poster: 'challenge/clips/stage-1.jpg',
+      poster: 'challenge/clips/stage-1.jpg',
       text: 'يعد متحف عمارة المسجد النبوي من الوجهات الثقافية التي تعرف الزوار بتاريخ المسجد النبوي ومراحل توسعته عبر العصور. ويضم المتحف صورا تاريخية ومجسمات ومقتنيات تبرز جوانب من عمارة المسجد وتطوره. ومن خلال هذه المعروضات، يدرك الزائر حجم الجهود التي بذلت لتوسعة المسجد وتطوير مرافق، ونفذت المشروعات وفق خطط دقيقة تراعي سلامة المصلين وراحتهم. ويجسد المتحف عناية المملكة بالمسجد النبوي الشريف وحرصها على توفير أفضل الخدمات لزواره، كما يسهم في تعريف الأجيال بهذا المعلم الإسلامي العظيم وتعزيز اعتزازهم بوطنهم.',
       t: {
         en: 'The Prophet’s Mosque Architecture Museum is one of the cultural destinations that introduce visitors to the history of the Prophet’s Mosque and the stages of its expansion through the ages. The museum holds historical photographs, models and artifacts that highlight aspects of the mosque’s architecture and its development. Through these exhibits, the visitor realizes the scale of the efforts made to expand the mosque and develop its facilities, and the projects were carried out according to precise plans that take into account the safety and comfort of worshippers. The museum embodies the Kingdom’s care for the Noble Prophet’s Mosque and its keenness to provide the best services to its visitors, and it also helps introduce generations to this great Islamic landmark and strengthen their pride in their homeland.',
@@ -25,7 +25,7 @@ window.CHALLENGE = {
     },
     {
       n: 2, museum: 'arabic-calligraphy', title: 'مركز الأمير محمد بن سلمان العالمي للخط العربي',
-      clip: 'challenge/clips/stage-2.mp4', poster: 'challenge/clips/stage-2.jpg',
+      poster: 'challenge/clips/stage-2.jpg',
       text: 'يقع مركز الأمير محمد بن سلمان العالمي للخط العربي في المدينة المنورة، ويعد من المعالم الثقافية التي تعنى بالخط العربي وفنونه. ويضم متحفا يعرض مخطوطات تاريخية، وأدوات استخدمها الخطاطون، ونماذج تبرز جمال الحرف العربي وتطوره. ويتعرف الزائر على تنوع الخطوط العربية، ومنها خط النسخ وخط الثلث، ويشاهد ما يتميز به كل خط من جمال ودقة. ولم يصل الخطاطون إلى هذا المستوى من الإتقان إلا بعد سنوات من التدريب وتكرار المحاولات، مع الالتزام بقواعد رسم الحروف ونسبها. ويسهم المتحف في المحافظة على هذا الفن الأصيل، وتعزيز مكانة اللغة العربية بوصفها جزءا أساسيا من هويتنا الوطنية.',
       t: {
         en: 'The Prince Mohammed bin Salman Global Center for Arabic Calligraphy is located in Madinah, and it is one of the cultural landmarks devoted to Arabic calligraphy and its arts. It includes a museum that displays historical manuscripts, tools used by calligraphers, and examples that highlight the beauty of the Arabic letter and its development. The visitor learns about the variety of Arabic scripts, including the Naskh script and the Thuluth script, and sees the beauty and precision that distinguish each script. Calligraphers reached this level of mastery only after years of training and repeated attempts, while following the rules for drawing the letters and their proportions. The museum helps preserve this authentic art and strengthen the standing of the Arabic language as an essential part of our national identity.',
@@ -37,7 +37,7 @@ window.CHALLENGE = {
     },
     {
       n: 3, museum: 'hejaz-railway', title: 'متحف سكة حديد الحجاز',
-      clip: 'challenge/clips/stage-3.mp4', poster: 'challenge/clips/stage-3.jpg',
+      poster: 'challenge/clips/stage-3.jpg',
       text: 'يقع متحف سكة حديد الحجاز في موقع المحطة التاريخية بالمدينة المنورة، ويعد شاهدا على مرحلة مهمة من تاريخ النقل والمواصلات. وقد أنشئ خط السكة في أوائل القرن العشرين؛ لربط دمشق بالمدينة المنورة، وتسهيل سفر الحجاج والمسافرين. وتضم المحطة التاريخية مباني قديمة تحمل ملامح العمارة في تلك الحقبة، كما يضم الموقع قاطرات وعربات قديمة تذكر بوسائل السفر في الماضي. وتحكي هذه المعروضات جانبا من حياة المسافرين، وتعرف الأجيال بمراحل تطور وسائل النقل، وما شهدته المنطقة من تحولات عبر الزمن. وفي عهد المملكة العربية السعودية، حظيت المحطة التاريخية بالعناية والمحافظة على مبانيها ومقتنياتها، لتبقى شاهدا على تاريخ المدينة المنورة.',
       t: {
         en: 'The Hejaz Railway Museum is located on the site of the historic station in Madinah, and it stands as a witness to an important stage in the history of transport and travel. The railway line was built in the early twentieth century to link Damascus with Madinah and to make the journey easier for pilgrims and travelers. The historic station includes old buildings that carry the features of the architecture of that era, and the site also includes old locomotives and carriages that recall the ways people traveled in the past. These exhibits tell part of the story of travelers’ lives, introduce generations to the stages in the development of transport, and show the changes the region has witnessed over time. In the era of the Kingdom of Saudi Arabia, the historic station has received care, and its buildings and collections have been preserved, so that it remains a witness to the history of Madinah.',
@@ -49,7 +49,7 @@ window.CHALLENGE = {
     },
     {
       n: 4, museum: 'qissat-al-khalq', title: 'متحف قصة الخلق',
-      clip: 'challenge/clips/stage-4.mp4', poster: 'challenge/clips/stage-4.jpg',
+      poster: 'challenge/clips/stage-4.jpg',
       text: 'يقع متحف قصة الخلق ضمن مشروع متحف وبستان الصافية جنوب المسجد النبوي الشريف، ويعد من الوجهات الثقافية المميزة في المدينة المنورة. وياخذ المتحف زواره في رحلة معرفية تبدأ بنشأة الكون، وتمر بقصة خلق الإنسان وقصص الأنبياء والمرسلين عليهم السلام، وتنتهي بمشاهد تدعو إلى التفكر في البعث والحساب. ويعتمد المتحف على تقنيات العرض السمعي والبصري والشاشات ثلاثية الأبعاد في تجربة تجمع بين المعرفة والتأمل. وتتكامل جهود المتخصصين في العرض والتقنية والإرشاد لتقديم المحتوى بأسلوب يناسب الزوار من مختلف الجنسيات والثقافات. ويجسد هذا المشروع اهتمام المملكة العربية السعودية بتطوير الوجهات الثقافية وتوظيف التقنيات الحديثة في نشر المعرفة وإثراء تجربة ضيوف الرحمن وزوار المدينة المنورة.',
       t: {
         en: 'The Story of Creation Museum is part of the As-Safiyyah Museum and Park project, south of the Noble Prophet’s Mosque, and it is one of the distinctive cultural destinations in Madinah. The museum takes its visitors on a journey of knowledge that begins with the origin of the universe, passes through the story of the creation of humankind and the stories of the prophets and messengers, peace be upon them, and ends with scenes that invite reflection on the resurrection and the reckoning. The museum relies on audio and visual display techniques and three-dimensional screens, in an experience that brings together knowledge and contemplation. The efforts of specialists in presentation, technology and guidance work together to present the content in a style that suits visitors of different nationalities and cultures. This project embodies the Kingdom of Saudi Arabia’s interest in developing cultural destinations and using modern technologies to spread knowledge and enrich the experience of the guests of the Most Merciful and the visitors of Madinah.',
@@ -61,7 +61,7 @@ window.CHALLENGE = {
     },
     {
       n: 5, museum: 'khair-al-khalq', title: 'متحف خير الخلق',
-      clip: 'challenge/clips/stage-5.mp4', poster: 'challenge/clips/stage-5.jpg',
+      poster: 'challenge/clips/stage-5.jpg',
       text: 'يقع متحف خير الخلق ضمن مشروع متحف بستان الصافية في المدينة المنورة، ويعد من الوجهات الثقافية التي تعرف الزوار بالسيرة النبوية ومكانتها في التاريخ الإسلامي. ويقدم المتحف تجربة معرفية تستخدم العروض المرئية والوسائل التقنية الحديثة لتقريب أحداث السيرة النبوية إلى أذهان الزوار. ومن خلال هذه العروض يتعرف الزائر على جوانب من حياة النبي صلى الله عليه وسلم ورسالته وأثره في حياة الناس. وتساعد طريقة العرض على فهم الأحداث التاريخية والربط بينها، كما تتيح للزائر فرصة التأمل في المواقف التي أسهمت في نشر الإسلام وبناء الحضارة الإسلامية. ويسهم المتحف في تعريف الأجيال بالسيرة النبوية، وتعزيز صلتهم بتاريخ المدينة المنورة، وتعميق اعتزازهم بإرثها الإسلامي والحضاري.',
       t: {
         en: 'The Best of Creation Museum is part of the As-Safiyyah Museum and Park project in Madinah, and it is one of the cultural destinations that introduce visitors to the Prophet’s biography and its place in Islamic history. The museum offers a knowledge experience that uses visual presentations and modern technical means to bring the events of the Prophet’s biography closer to the minds of visitors. Through these presentations, the visitor learns about aspects of the life of the Prophet, peace and blessings be upon him, his message and his impact on people’s lives. The way the content is presented helps visitors understand historical events and connect them, and it also gives the visitor a chance to reflect on the moments that contributed to spreading Islam and building Islamic civilization. The museum helps introduce generations to the Prophet’s biography, strengthen their connection with the history of Madinah, and deepen their pride in its Islamic and civilizational heritage.',
@@ -73,7 +73,7 @@ window.CHALLENGE = {
     },
     {
       n: 6, museum: 'international-seerah', title: 'المتحف الدولي للسيرة النبوية والحضارة الإسلامية',
-      clip: 'challenge/clips/stage-6.mp4', poster: 'challenge/clips/stage-6.jpg',
+      poster: 'challenge/clips/stage-6.jpg',
       text: 'يعد المتحف الدولي للسيرة النبوية والحضارة الإسلامية من المعالم الثقافية المميزة في المدينة المنورة. ويهدف إلى التعريف بحياة النبي ﷺ، وأخلاقه، ورسالته، من خلال عروض تفاعلية ووسائل تقنية حديثة. وتأخذ العروض الزائر في رحلة معرفية عبر محطات السيرة النبوية، فيشاهد مجسمات توضح طرق الهجرة النبوية، ونماذج من معالم مكة المكرمة والمدينة المنورة في عهد النبي ﷺ. كما يتعرف على جوانب من أخلاقه وشمائله الكريمة، من خلال معلومات تاريخية تقدم بأساليب علمية وتقنية حديثة، مع العناية بصحة المعلومات ودقة توثيقها. ويعكس المتحف ما تشهده المملكة العربية السعودية في عهدنا الزاهر من تطور في توظيف التقنيات الحديثة لخدمة الثقافة والتعريف بالسيرة النبوية، وإثراء تجربة زوار المدينة المنورة والمحافظة على الإرث الإسلامي والحضاري، وهو ما يعزز اعتزازنا بوطننا وهويتنا الوطنية.',
       t: {
         en: 'The International Museum of the Prophet’s Biography and Islamic Civilization is one of the distinctive cultural landmarks in Madinah. It aims to introduce the life of the Prophet, peace and blessings be upon him, his character and his message through interactive displays and modern technical means. The displays take the visitor on a journey of knowledge through the stages of the Prophet’s biography, where they see models that show the routes of the Prophet’s migration, and replicas of landmarks of Makkah and Madinah in the time of the Prophet, peace and blessings be upon him. The visitor also learns about aspects of his character and noble qualities, through historical information presented with modern scientific and technical methods, with care for the accuracy of the information and its documentation. The museum reflects the progress that the Kingdom of Saudi Arabia is witnessing in our flourishing era in using modern technologies to serve culture and introduce the Prophet’s biography, to enrich the experience of the visitors of Madinah and to preserve the Islamic and civilizational heritage, which strengthens our pride in our homeland and our national identity.',
