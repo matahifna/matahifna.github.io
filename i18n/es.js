@@ -106,7 +106,7 @@ window.I18N.es = {
   aQ1: '¿Qué es la iniciativa?', aQ2: '¿Qué museos hay disponibles?', aQ3: '¿Cómo uso el mapa?', aQ4: '¿Qué secciones tiene el sitio?',
   aAbout: '«Nuestros museos hablan de nuestra identidad» es una iniciativa cultural e interactiva que te invita a descubrir los museos de Medina y la historia, las colecciones y el patrimonio que albergan, para fortalecer el orgullo por la identidad nacional. Se presenta en el marco del concurso «Proyecto para Afianzar los Valores y Fortalecer la Identidad Nacional».',
   aGoals: 'Los objetivos de la iniciativa:',
-  aCompetition: 'La iniciativa principal es «Qiyamuna Hayah» (قيامنا حياة). De ella depende el «Proyecto para Afianzar los Valores y Fortalecer la Identidad Nacional», del que nace «Nuestros museos hablan de nuestra identidad», del Instituto de Secundaria Príncipe Abdulmohsen bin Abdulaziz.',
+  aCompetition: 'La iniciativa principal es «Qiyamuna Hayah» (قيمنا حياة). De ella depende el «Proyecto para Afianzar los Valores y Fortalecer la Identidad Nacional», del que nace «Nuestros museos hablan de nuestra identidad», del Instituto de Secundaria Príncipe Abdulmohsen bin Abdulaziz.',
   aWho: 'La iniciativa la han preparado alumnos del Instituto de Secundaria Príncipe Abdulmohsen bin Abdulaziz. Encontrarás los nombres del equipo y del supervisor en la sección de Agradecimientos.',
   aMuseums: 'Museos disponibles ya en el mapa interactivo:',
   aMuseumsMore: "Elige un museo para ver su descripción, su horario y el precio de la entrada.",

@@ -106,7 +106,7 @@ window.I18N.fr = {
   aQ1: 'Qu’est-ce que l’initiative ?', aQ2: 'Quels musées sont disponibles ?', aQ3: 'Comment utiliser la carte ?', aQ4: 'Quelles sont les sections du site ?',
   aAbout: '« Nos musées racontent notre identité » est une initiative culturelle et interactive qui vous emmène à la découverte des musées de Médine et de l’histoire, des collections et du patrimoine qu’ils abritent, afin de renforcer la fierté de l’identité nationale. Elle est présentée dans le cadre du concours « Projet d’ancrage des valeurs et de renforcement de l’identité nationale ».',
   aGoals: 'Les objectifs de l’initiative :',
-  aCompetition: 'L’initiative principale est « Qiyamuna Hayah » (قيامنا حياة). Elle comprend le « Projet d’ancrage des valeurs et de renforcement de l’identité nationale », dont est issue « Nos musées racontent notre identité », par le lycée Prince Abdulmohsen bin Abdulaziz.',
+  aCompetition: 'L’initiative principale est « Qiyamuna Hayah » (قيمنا حياة). Elle comprend le « Projet d’ancrage des valeurs et de renforcement de l’identité nationale », dont est issue « Nos musées racontent notre identité », par le lycée Prince Abdulmohsen bin Abdulaziz.',
   aWho: 'L’initiative a été préparée par des élèves du lycée Prince Abdulmohsen bin Abdulaziz. Vous trouverez les noms de l’équipe et du superviseur dans la section Remerciements.',
   aMuseums: 'Musées disponibles dès maintenant sur la carte interactive :',
   aMuseumsMore: "Choisissez un musée pour voir sa description, ses horaires et le prix du billet.",

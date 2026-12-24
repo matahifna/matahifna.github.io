@@ -106,7 +106,7 @@ window.I18N.en = {
   aQ1: 'What is the initiative?', aQ2: 'Which museums are available?', aQ3: 'How do I use the map?', aQ4: 'What sections does the site have?',
   aAbout: '“Our Museums Speak Our Identity” is a cultural, interactive initiative that takes you on a journey to discover the museums of Al-Madinah Al-Munawwarah and the history, collections and heritage they hold, helping strengthen pride in national identity. It is presented as part of the “Instilling Values and Strengthening National Identity Project” competition.',
   aGoals: 'The initiative’s goals:',
-  aCompetition: 'The main initiative is “Qiyamuna Hayah” (قيامنا حياة). Under it comes the “Instilling Values and Strengthening National Identity Project”, and from that project comes “Our Museums Speak Our Identity”, by Prince Abdulmohsen bin Abdulaziz Secondary School.',
+  aCompetition: 'The main initiative is “Qiyamuna Hayah” (قيمنا حياة). Under it comes the “Instilling Values and Strengthening National Identity Project”, and from that project comes “Our Museums Speak Our Identity”, by Prince Abdulmohsen bin Abdulaziz Secondary School.',
   aWho: 'The initiative was prepared by students of Prince Abdulmohsen bin Abdulaziz Secondary School. You’ll find the names of the team and the supervisor in the Thanks & Acknowledgements section.',
   aMuseums: 'Museums available now on the interactive map:',
   aMuseumsMore: "Choose a museum to see its description, opening hours and ticket price.",
