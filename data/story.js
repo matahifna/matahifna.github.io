@@ -7,20 +7,28 @@
    • `values`: the four values named in that paragraph, repeated as tiles under it.
    • PHOTOS: only the team's own photos. Put the files in assets/story/ and add them to the chapter they belong to:
        photos: [{ src: 'assets/story/01.jpg', w: 1600, h: 1067, alt: { ar: '…', en: '…', … }, cap: { ar: '…', … } }]
-     (`cap` is optional.) One, two, three or more photos are arranged automatically, and tapping one enlarges it.
+     (`cap` is optional; `score` is for screenshots of a reading result: it adds a medal with the accuracy shown in the picture.
+     Screenshots must be cropped so that no student name is visible.) One, two, three or more photos are arranged automatically, and tapping one enlarges it.
      A chapter without photos shows its text alone — never add a stand-in picture. */
 window.STORY = {
   ui: {
-    ar: { eyebrow: 'قصة المبادرة', motto: '«لكل مبادرة حكاية، ولكل إنجاز بداية»', title: 'كيف بدأت المبادرة؟', start: 'ابدأ القراءة', end: 'متاحفنا تحفظ الحكاية، وأصواتنا ترويها.', zoom: 'تكبير الصورة', close: 'إغلاق', prev: 'الصورة السابقة', next: 'الصورة التالية', of: '{n} من {t}' },
-    en: { eyebrow: 'The Initiative’s Story', motto: '“Every initiative has a story, and every achievement a beginning”', title: 'How did the initiative begin?', start: 'Start reading', end: 'Our museums keep the story; our voices tell it.', zoom: 'Enlarge the photo', close: 'Close', prev: 'Previous photo', next: 'Next photo', of: '{n} of {t}' },
-    fr: { eyebrow: 'L’histoire de l’initiative', motto: '« Chaque initiative a son histoire, chaque réussite a son commencement »', title: 'Comment l’initiative a-t-elle commencé ?', start: 'Commencer la lecture', end: 'Nos musées gardent l’histoire, nos voix la racontent.', zoom: 'Agrandir la photo', close: 'Fermer', prev: 'Photo précédente', next: 'Photo suivante', of: '{n} sur {t}' },
-    es: { eyebrow: 'La historia de la iniciativa', motto: '«Toda iniciativa tiene una historia y todo logro, un comienzo»', title: '¿Cómo empezó la iniciativa?', start: 'Empezar a leer', end: 'Nuestros museos guardan la historia; nuestras voces la cuentan.', zoom: 'Ampliar la foto', close: 'Cerrar', prev: 'Foto anterior', next: 'Foto siguiente', of: '{n} de {t}' },
-    ur: { eyebrow: 'اقدام کی کہانی', motto: '«ہر اقدام کی ایک کہانی ہوتی ہے، اور ہر کامیابی کا ایک آغاز»', title: 'اس اقدام کا آغاز کیسے ہوا؟', start: 'پڑھنا شروع کریں', end: 'ہمارے عجائب گھر کہانی کو محفوظ رکھتے ہیں، اور ہماری آوازیں اسے سناتی ہیں۔', zoom: 'تصویر بڑی کریں', close: 'بند کریں', prev: 'پچھلی تصویر', next: 'اگلی تصویر', of: '{t} میں سے {n}' },
-    zh: { eyebrow: '倡议的故事', motto: '“每一项倡议都有故事，每一份成就都有开端”', title: '倡议是如何开始的？', start: '开始阅读', end: '博物馆珍藏故事，我们的声音讲述故事。', zoom: '放大照片', close: '关闭', prev: '上一张', next: '下一张', of: '第 {n} 张，共 {t} 张' }
+    ar: { eyebrow: 'قصة المبادرة', motto: '«لكل مبادرة حكاية، ولكل إنجاز بداية»', title: 'كيف بدأت المبادرة؟', start: 'ابدأ القراءة', end: 'متاحفنا تحفظ الحكاية، وأصواتنا ترويها.', zoom: 'تكبير الصورة', close: 'إغلاق', prev: 'الصورة السابقة', next: 'الصورة التالية', of: '{n} من {t}', acc: 'معدل الدقة' },
+    en: { eyebrow: 'The Initiative’s Story', motto: '“Every initiative has a story, and every achievement a beginning”', title: 'How did the initiative begin?', start: 'Start reading', end: 'Our museums keep the story; our voices tell it.', zoom: 'Enlarge the photo', close: 'Close', prev: 'Previous photo', next: 'Next photo', of: '{n} of {t}', acc: 'Accuracy' },
+    fr: { eyebrow: 'L’histoire de l’initiative', motto: '« Chaque initiative a son histoire, chaque réussite a son commencement »', title: 'Comment l’initiative a-t-elle commencé ?', start: 'Commencer la lecture', end: 'Nos musées gardent l’histoire, nos voix la racontent.', zoom: 'Agrandir la photo', close: 'Fermer', prev: 'Photo précédente', next: 'Photo suivante', of: '{n} sur {t}', acc: 'Précision' },
+    es: { eyebrow: 'La historia de la iniciativa', motto: '«Toda iniciativa tiene una historia y todo logro, un comienzo»', title: '¿Cómo empezó la iniciativa?', start: 'Empezar a leer', end: 'Nuestros museos guardan la historia; nuestras voces la cuentan.', zoom: 'Ampliar la foto', close: 'Cerrar', prev: 'Foto anterior', next: 'Foto siguiente', of: '{n} de {t}', acc: 'Precisión' },
+    ur: { eyebrow: 'اقدام کی کہانی', motto: '«ہر اقدام کی ایک کہانی ہوتی ہے، اور ہر کامیابی کا ایک آغاز»', title: 'اس اقدام کا آغاز کیسے ہوا؟', start: 'پڑھنا شروع کریں', end: 'ہمارے عجائب گھر کہانی کو محفوظ رکھتے ہیں، اور ہماری آوازیں اسے سناتی ہیں۔', zoom: 'تصویر بڑی کریں', close: 'بند کریں', prev: 'پچھلی تصویر', next: 'اگلی تصویر', of: '{t} میں سے {n}', acc: 'درستی کی شرح' },
+    zh: { eyebrow: '倡议的故事', motto: '“每一项倡议都有故事，每一份成就都有开端”', title: '倡议是如何开始的？', start: '开始阅读', end: '博物馆珍藏故事，我们的声音讲述故事。', zoom: '放大照片', close: '关闭', prev: '上一张', next: '下一张', of: '第 {n} 张，共 {t} 张', acc: '准确率' }
   },
   chapters: [
     {
-      id: 'practice', photos: [],
+      id: 'practice', photos: [
+        { src: 'assets/story/reading-king-salman.jpg', w: 1600, h: 684, score: 100,
+          alt: { ar: 'نتيجة قراءة نص من أقوال الملك سلمان بمعدل دقة 100%', en: 'Reading result for a text of King Salman’s sayings, 100% accuracy', fr: 'Résultat de lecture d’un texte de paroles du roi Salmane, précision de 100 %', es: 'Resultado de lectura de un texto con palabras del rey Salmán, precisión del 100 %', ur: 'شاہ سلمان کے اقوال پر مشتمل متن پڑھنے کا نتیجہ، درستی 100%', zh: '朗读萨勒曼国王语录的结果，准确率100%' },
+          cap: { ar: 'من أداة (تقدُّم القراءة) في مايكروسوفت تيمز', en: 'From the “Reading Progress” tool in Microsoft Teams', fr: 'Capture de l’outil « Reading Progress » de Microsoft Teams', es: 'De la herramienta «Reading Progress» de Microsoft Teams', ur: 'مائیکروسافٹ ٹیمز کے (Reading Progress) ٹول سے', zh: '来自微软 Teams 的“Reading Progress”工具' } },
+        { src: 'assets/story/reading-national-day.jpg', w: 1600, h: 660, score: 100,
+          alt: { ar: 'نتيجة قراءة نص عن اليوم الوطني بمعدل دقة 100%', en: 'Reading result for a text about the National Day, 100% accuracy', fr: 'Résultat de lecture d’un texte sur la fête nationale, précision de 100 %', es: 'Resultado de lectura de un texto sobre el Día Nacional, precisión del 100 %', ur: 'قومی دن کے بارے میں متن پڑھنے کا نتیجہ، درستی 100%', zh: '朗读国庆日文本的结果，准确率100%' },
+          cap: { ar: 'من أداة (تقدُّم القراءة) في مايكروسوفت تيمز', en: 'From the “Reading Progress” tool in Microsoft Teams', fr: 'Capture de l’outil « Reading Progress » de Microsoft Teams', es: 'De la herramienta «Reading Progress» de Microsoft Teams', ur: 'مائیکروسافٹ ٹیمز کے (Reading Progress) ٹول سے', zh: '来自微软 Teams 的“Reading Progress”工具' } }
+      ],
       label: { ar: 'ممارسة تعليمية', en: 'A teaching practice', fr: 'Une pratique pédagogique', es: 'Una práctica educativa', ur: 'ایک تدریسی مشق', zh: '一项教学实践' },
       text: {
         ar: 'لم تكن فكرة [[(متاحفنا تنطق بهويتنا)]] وليدة اللحظة، بل انطلقت من ممارسة تعليمية أطبقها بصفتي معلمًا للغة العربية، تقوم على تكليف الطلاب بقراءة نصوص متنوعة عبر أداة (تقدُّم القراءة) في منصة مايكروسوفت تيمز، بهدف تنمية مهاراتهم اللغوية وتحسين أدائهم القرائي.',
@@ -61,7 +69,11 @@ window.STORY = {
       }
     },
     {
-      id: 'map', photos: [],
+      id: 'map', photos: [
+        { src: 'assets/story/reading-museum.jpg', w: 1600, h: 534, score: 99,
+          alt: { ar: 'نتيجة قراءة نص متحف عمارة المسجد النبوي بمعدل دقة 99%', en: 'Reading result for the text on the Prophet’s Mosque Architecture Museum, 99% accuracy', fr: 'Résultat de lecture du texte sur le musée de l’architecture de la Mosquée du Prophète, précision de 99 %', es: 'Resultado de lectura del texto sobre el Museo de la Arquitectura de la Mezquita del Profeta, precisión del 99 %', ur: 'مسجد نبوی کے فنِ تعمیر کے میوزیم کا متن پڑھنے کا نتیجہ، درستی 99%', zh: '朗读先知清真寺建筑博物馆文本的结果，准确率99%' },
+          cap: { ar: 'قراءة نص «متحف عمارة المسجد النبوي»', en: 'Reading the text “Prophet’s Mosque Architecture Museum”', fr: 'Lecture du texte « Musée de l’architecture de la Mosquée du Prophète »', es: 'Lectura del texto «Museo de la Arquitectura de la Mezquita del Profeta»', ur: '«مسجد نبوی کے فنِ تعمیر کا میوزیم» کے متن کی قراءت', zh: '朗读“先知清真寺建筑博物馆”文本' } }
+      ],
       label: { ar: 'خريطة تفاعلية', en: 'An interactive map', fr: 'Une carte interactive', es: 'Un mapa interactivo', ur: 'ایک تفاعلی نقشہ', zh: '一张互动地图' },
       text: {
         ar: 'ومن هنا جاءت فكرة توظيف النصوص القرائية التي تتناول متاحف المدينة المنورة في خريطة تفاعلية، [[تنطق فيها المتاحف بأصوات الطلاب]]، وتروي جانبًا من تاريخنا وإرثنا الحضاري.',

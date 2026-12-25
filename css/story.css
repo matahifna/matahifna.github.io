@@ -103,6 +103,18 @@
 .st-photos--3, .st-photos--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .st-photos--3 .st-photo:first-child, .st-photos--4 .st-photo:nth-child(5n+1) { grid-column: 1 / -1; }
 .st-photos--3 .st-photo:not(:first-child) img, .st-photos--4 .st-photo:not(:nth-child(5n+1)) img { aspect-ratio: 4 / 3; object-fit: cover; }
+/* a reading result from Teams: shown as a screen, with the accuracy on a medal */
+.st-photos:has(.st-photo--screen) { margin-top: clamp(56px, 6vw, 76px); }
+.st-photo--screen .st-photo__btn { padding: 12px; border-radius: 20px; background: linear-gradient(160deg, var(--green-800), var(--green-900)); border-color: rgba(214, 163, 46, .75); }
+.st-photo--screen img { border-radius: 10px; }
+[data-theme="dark"] .st-photo--screen img { filter: brightness(.9); }
+.st-photo--screen .st-photo__zoom { bottom: -19px; inset-inline-end: 24px; width: 38px; height: 38px; background: var(--green-800); border: 1.5px solid var(--gold-400); }
+.st-medal {
+  position: absolute; top: -34px; inset-inline-end: 22px; width: 92px; height: 92px; display: grid; place-content: center; justify-items: center; gap: 1px; border-radius: 50%;
+  color: #2a2005; background: radial-gradient(circle at 35% 28%, #f3dc9a, #d6a32e 72%); box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--gold), 0 12px 24px rgba(36, 30, 18, .25);
+}
+.st-medal b { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.st-medal small { max-width: 74px; font-size: .68rem; font-weight: 700; line-height: 1.25; text-align: center; }
 /* one upright photo stands beside its paragraph in an arch */
 @media (min-width: 900px) {
   .st-ch__body:has(> .st-photos.is-tall) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 48px; align-items: center; }
@@ -149,6 +161,11 @@
   .st-values li { padding: 28px 8px 18px; }
   .st-photos--2, .st-ch:nth-child(odd) .st-photos--2 { grid-template-columns: minmax(0, 1fr); }
   .st-photos--2 .st-photo:nth-child(2) { margin-top: 0; }
+  .st-photos--2 .st-photo--screen:nth-child(2) { margin-top: 40px; }
+  .st-photo--screen .st-photo__btn { padding: 8px; }
+  .st-medal { width: 78px; height: 78px; top: -36px; }
+  .st-medal b { font-size: 1.25rem; }
+  .st-medal small { font-size: .6rem; }
   .st-hero__arch { width: 720px; }
 }
 @media (prefers-reduced-motion: reduce) { .st-photo__btn, .st-ch__node { transition: none; } }

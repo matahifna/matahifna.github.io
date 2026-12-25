@@ -44,10 +44,11 @@
     const all = allPhotos();
     const tall = list.length === 1 && list[0].h > list[0].w;
     return `<div class="st-photos st-photos--${Math.min(list.length, 4)}${tall ? ' is-tall' : ''}">${list.map((p, i) => `
-      <figure class="st-photo reveal" style="--d:${(i * .1).toFixed(1)}s">
+      <figure class="st-photo${p.score ? ' st-photo--screen' : ''} reveal" style="--d:${(i * .1).toFixed(1)}s">
         <button type="button" class="st-photo__btn" data-photo="${all.indexOf(p)}" aria-label="${esc(u.zoom + (pick(p.alt) ? ': ' + pick(p.alt) : ''))}">
           <img src="${esc(p.src)}" width="${+p.w}" height="${+p.h}" loading="lazy" decoding="async" alt="${esc(pick(p.alt))}">
           <span class="st-photo__zoom">${svg(I.zoom)}</span>
+          ${p.score ? `<span class="st-medal"><b>${esc(App.num(p.score))}${App.lang() === 'ar' ? '٪' : '%'}</b><small>${esc(u.acc)}</small></span>` : ''}
         </button>
         ${pick(p.cap) ? `<figcaption>${esc(pick(p.cap))}</figcaption>` : ''}
       </figure>`).join('')}</div>`;
