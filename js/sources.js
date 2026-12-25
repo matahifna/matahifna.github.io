@@ -124,7 +124,7 @@
                 </div>
                 <div class="src-block">
                   <p class="src-label">${svg(I.video)}<span>${esc(t.labelVisual)}</span></p>
-                  ${isAr ? `<p class="src-visual">${esc(s.visual)}</p>`
+                  ${isAr || s.note ? `<p class="src-visual">${esc(isAr ? s.visual : s.note[lang()] || s.note.en)}</p>`
                     : `<p class="src-visual">${esc(t.visualLead)}</p>
                        <ul class="src-chips">${s.channels.map(k => `<li>${named(C[k], 'src-chip__name')}</li>`).join('')}</ul>`}
                 </div>
@@ -160,7 +160,7 @@
                   <span class="vid-card__icon">${svg(I.play)}</span>
                   <h3 class="vid-card__title">${named(v.museum, 'vid-card__name')}</h3>
                 </header>
-                ${v.channels.map(k => `<div class="vid-ch">
+                ${v.note ? `<div class="vid-ch"><p class="vid-ch__name">${esc(v.note[lang()] || v.note.en)}</p></div>` : v.channels.map(k => `<div class="vid-ch">
                   <p class="vid-ch__kind">${svg(I.play)}<span>${esc(t.channelKind)}</span></p>
                   <p class="vid-ch__name">${named(C[k], 'vid-ch__title')}</p>
                   <p class="vid-ch__link"><span>${esc(t.linkLabel)}:</span> ${extLink(C[k].url, 'vid-ch__url', `<bdi dir="ltr">${esc(C[k].url)}</bdi>`)}</p>

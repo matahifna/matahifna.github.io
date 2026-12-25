@@ -37,7 +37,7 @@ window.CHALLENGE = {
     },
     {
       n: 3, museum: 'hejaz-railway', title: 'متحف سكة حديد الحجاز',
-      poster: 'challenge/clips/stage-3.jpg',
+      poster: 'challenge/clips/stage-3.jpg?r=2',
       text: 'يقع متحف سكة حديد الحجاز في موقع المحطة التاريخية بالمدينة المنورة، ويعد شاهدا على مرحلة مهمة من تاريخ النقل والمواصلات. وقد أنشئ خط السكة في أوائل القرن العشرين؛ لربط دمشق بالمدينة المنورة، وتسهيل سفر الحجاج والمسافرين. وتضم المحطة التاريخية مباني قديمة تحمل ملامح العمارة في تلك الحقبة، كما يضم الموقع قاطرات وعربات قديمة تذكر بوسائل السفر في الماضي. وتحكي هذه المعروضات جانبا من حياة المسافرين، وتعرف الأجيال بمراحل تطور وسائل النقل، وما شهدته المنطقة من تحولات عبر الزمن. وفي عهد المملكة العربية السعودية، حظيت المحطة التاريخية بالعناية والمحافظة على مبانيها ومقتنياتها، لتبقى شاهدا على تاريخ المدينة المنورة.',
       t: {
         en: 'The Hejaz Railway Museum is located on the site of the historic station in Madinah, and it stands as a witness to an important stage in the history of transport and travel. The railway line was built in the early twentieth century to link Damascus with Madinah and to make the journey easier for pilgrims and travelers. The historic station includes old buildings that carry the features of the architecture of that era, and the site also includes old locomotives and carriages that recall the ways people traveled in the past. These exhibits tell part of the story of travelers’ lives, introduce generations to the stages in the development of transport, and show the changes the region has witnessed over time. In the era of the Kingdom of Saudi Arabia, the historic station has received care, and its buildings and collections have been preserved, so that it remains a witness to the history of Madinah.',

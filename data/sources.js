@@ -8,6 +8,16 @@
   // a gloss for each non-Arabic language
   const g = (en, fr, es, ur, zh) => ({ en, fr, es, ur, zh });
 
+  // the Hejaz Railway videos come from no channel: the team made them
+  const teamVideo = {
+    ar: 'فيديو من إعداد فريق المبادرة بمساعدة الذكاء الاصطناعي.',
+    ...g('A video prepared by the initiative team with the help of artificial intelligence.',
+      'Vidéo préparée par l’équipe de l’initiative avec l’aide de l’intelligence artificielle.',
+      'Vídeo preparado por el equipo de la iniciativa con ayuda de la inteligencia artificial.',
+      'یہ ویڈیو اقدام کی ٹیم نے مصنوعی ذہانت کی مدد سے تیار کی ہے۔',
+      '本视频由倡议团队借助人工智能制作。')
+  };
+
   // museum names as written in each part of the sources list, with their translations
   const M = {
     khair:  { ar: 'متحف خير الخلق', ...g('Khair Al-Khalq Museum', 'Musée Khair Al-Khalq', 'Museo Khair Al-Khalq', 'خیر الخلق میوزیم', '至善之人博物馆（Khair Al-Khalq）') },
@@ -25,8 +35,6 @@
     saad:    { ar: 'قناة صاد الفضائية', url: 'https://youtube.com/@ssadtv?si=cQs8WUQ1v1uA5lm9', ...g('Saad satellite channel', 'Chaîne satellitaire Saad', 'Canal por satélite Saad', 'صاد سیٹلائٹ چینل', 'Saad 卫星频道') },
     rawasin: { ar: 'قناة رواسن', url: 'https://youtube.com/@rawasin1532?si=wYa5_VCxSG2875Pe', ...g('Rawasin channel', 'Chaîne Rawasin', 'Canal Rawasin', 'رواسن چینل', 'Rawasin 频道') },
     moc:     { ar: 'قناة وزارة الثقافة', url: 'https://youtube.com/@mocsaudi?si=5_VgW-CJrhqy3-yV', ...g('Ministry of Culture channel', 'Chaîne du ministère de la Culture', 'Canal del Ministerio de Cultura', 'وزارتِ ثقافت کا چینل', '文化部频道') },
-    museums: { ar: 'قناة ثقافة متحفية', url: 'https://youtube.com/@museums_culture?si=Bd_0PPznZZfwH4ez', ...g('“Museum Culture” channel', 'Chaîne « Culture muséale »', 'Canal «Cultura museística»', '«ثقافتِ عجائب گھر» چینل', '“博物馆文化”频道') },
-    seero:   { ar: 'قناة سيروا', url: 'https://youtube.com/@seero2030?si=A_cT2FJZnw8e0uD1', ...g('Seero channel', 'Chaîne Seero', 'Canal Seero', 'سیروا چینل', 'Seero 频道') },
     siraTv:  { ar: 'قناة المتحف الدولي للسيرة النبوية', url: 'https://youtube.com/@salamforfairs?si=0hRbA0jpfjZvIpLz', ...g('International Museum of the Prophet’s Biography channel', 'Chaîne du Musée international de la Sîra du Prophète', 'Canal del Museo Internacional de la Biografía del Profeta', 'سیرتِ نبوی کے بین الاقوامی میوزیم کا چینل', '先知传记国际博物馆频道') }
   };
 
@@ -54,19 +62,19 @@
       { museum: M.rail, icon: 'train',
         org: { ar: 'منصة روح المدينة', ...g('“Rouh Al-Madinah” platform', 'Plateforme « Rouh Al-Madinah »', 'Plataforma «Rouh Al-Madinah»', '«روحِ مدینہ» پلیٹ فارم', '“Rouh Al-Madinah”平台') },
         url: 'https://visitmadinahsa.com/ar/destinations/hejaz-railway-museum',
-        visual: 'المواد والفيديوهات المنشورة لقناتي ثقافة متحفية وسيروا.', channels: ['museums', 'seero'] },
+        visual: teamVideo.ar, note: teamVideo },
       { museum: M.siraFull, icon: 'book',
         org: { ar: 'الموقع الرسمي للمتحف (رابطة العالم الإسلامي)', ...g('The museum’s official website (Muslim World League)', 'Site officiel du musée (Ligue islamique mondiale)', 'Sitio oficial del museo (Liga del Mundo Islámico)', 'میوزیم کی سرکاری ویب سائٹ (رابطہ عالمِ اسلامی)', '博物馆官方网站（伊斯兰世界联盟）') },
         url: 'https://ethaf.com/ar',
         visual: 'المواد والفيديوهات المنشورة لقناة المتحف الدولي للسيرة النبوية.', channels: ['siraTv'] }
     ],
 
-    // 2) visual sources — in the order supplied; the Hejaz Railway card holds two channels
+    // 2) visual sources — in the order supplied; the Hejaz Railway card holds a note: its video was made by the team
     visual: [
       { museum: M.story,  channels: ['saad'] },
       { museum: M.sira,   channels: ['siraTv'] },
       { museum: M.arch,   channels: ['rawasin'] },
-      { museum: M.rail,   channels: ['museums', 'seero'] },
+      { museum: M.rail,   note: teamVideo },
       { museum: M.callig, channels: ['moc'] },
       { museum: M.khair,  channels: ['bustan'] }
     ],
