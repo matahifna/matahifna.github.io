@@ -20,7 +20,7 @@
     'khair-al-khalq':       all('khair-al-khalq'),
     'nabawi-architecture':  all('nabawi-architecture'),
     'qissat-al-khalq':      all('qissat-al-khalq'),
-    'arabic-calligraphy':   all('arabic-calligraphy'),
+    'arabic-calligraphy':   all('arabic-calligraphy', 2),
     'hejaz-railway':        all('hejaz-railway', 2),
     'international-seerah': all('international-seerah', 2)
     // example of a museum with a missing language:
