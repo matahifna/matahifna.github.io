@@ -32,7 +32,7 @@ window.App = window.App || {};
     if (window.I18N && window.I18N[code]) return Promise.resolve();
     if (!loaded[code]) loaded[code] = new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = `i18n/${code}.js?v=20261225e`; s.onload = res; s.onerror = rej;
+      s.src = `i18n/${code}.js?v=20261225f`; s.onload = res; s.onerror = rej;
       document.head.appendChild(s);
     });
     const m = meta(code);
