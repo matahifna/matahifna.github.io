@@ -22,7 +22,7 @@
     'qissat-al-khalq':      all('qissat-al-khalq'),
     'arabic-calligraphy':   all('arabic-calligraphy'),
     'hejaz-railway':        all('hejaz-railway', 2),
-    'international-seerah': all('international-seerah')
+    'international-seerah': all('international-seerah', 2)
     // example of a museum with a missing language:
     // 'some-museum': { poster: 'videos/some-museum/poster.jpg', ar: 'videos/some-museum/ar.mp4', en: null, fr: null, es: null, ur: null, zh: null }
   };
