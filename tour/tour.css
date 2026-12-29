@@ -49,7 +49,7 @@ html[dir=ltr] .exit svg{transform:none}html[dir=rtl] .exit svg{transform:scaleX(
 #stops{overflow-y:auto;padding:0 10px 12px;overscroll-behavior:contain}
 #stops h3{margin:14px 6px 6px;font-size:14px;font-weight:600;color:#e6c56f}
 #stops button{display:flex;align-items:center;gap:12px;width:100%;padding:6px;border-radius:12px;text-align:start;font-size:15px;line-height:1.35}
-#stops i{width:78px;height:50px;border-radius:8px;flex:none;background:#222 url(views/thumbs.jpg) 0 0/624px 350px}
+#stops i{width:78px;height:50px;border-radius:8px;flex:none;background:#222 url(views/thumbs.jpg?r=2) 0 0/624px 350px}
 #stops button:hover{background:rgba(247,242,231,.1)}#stops button.on{background:var(--green)}
 
 #intro{position:fixed;inset:0;z-index:9;display:grid;align-items:end;background:linear-gradient(0deg,rgba(9,14,11,.96) 6%,rgba(9,14,11,.6) 48%,rgba(9,14,11,.12));transition:opacity .6s}
