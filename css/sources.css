@@ -168,7 +168,6 @@
 [dir="rtl"] .vid-ch__url { text-align: right; }
 .vid-ch__btn { width: 100%; min-height: 46px; margin-top: auto; }
 .vid-ch__link { margin-bottom: 8px; }
-.vid-card .vid-ch--team { flex: 0 0 auto; border-color: rgba(230, 197, 111, .55); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {

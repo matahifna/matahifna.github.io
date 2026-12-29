@@ -160,9 +160,8 @@
                   <span class="vid-card__icon">${svg(I.play)}</span>
                   <h3 class="vid-card__title">${named(v.museum, 'vid-card__name')}</h3>
                 </header>
-                ${v.filmed ? `<div class="vid-ch vid-ch--team"><p class="vid-ch__kind">${svg(I.video)}<span>${esc(v.filmed.title[lang()] || v.filmed.title.en)}</span></p><p class="vid-ch__name">${esc(v.filmed[lang()] || v.filmed.en)}</p></div>` : ''}
                 ${v.note ? `<div class="vid-ch"><p class="vid-ch__name">${esc(v.note[lang()] || v.note.en)}</p></div>` : v.channels.map(k => `<div class="vid-ch">
-                  <p class="vid-ch__kind">${svg(I.play)}<span>${v.filmed ? esc(App.t('cardVideo')) + ' — ' : ''}${esc(t.channelKind)}</span></p>
+                  <p class="vid-ch__kind">${svg(I.play)}<span>${esc(t.channelKind)}</span></p>
                   <p class="vid-ch__name">${named(C[k], 'vid-ch__title')}</p>
                   <p class="vid-ch__link"><span>${esc(t.linkLabel)}:</span> ${extLink(C[k].url, 'vid-ch__url', `<bdi dir="ltr">${esc(C[k].url)}</bdi>`)}</p>
                   ${extLink(C[k].url, 'btn btn--primary vid-ch__btn', `<span>${esc(t.btnChannel)}</span>${svg(I.ext, 'btn__icon')}`)}

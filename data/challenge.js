@@ -13,7 +13,7 @@ window.CHALLENGE = {
   stages: [
     {
       n: 1, museum: 'nabawi-architecture', title: 'متحف عمارة المسجد النبوي',
-      poster: 'challenge/clips/stage-1.jpg',
+      poster: 'challenge/clips/stage-1.jpg?r=2',
       text: 'يعد متحف عمارة المسجد النبوي من الوجهات الثقافية التي تعرف الزوار بتاريخ المسجد النبوي ومراحل توسعته عبر العصور. ويضم المتحف صورا تاريخية ومجسمات ومقتنيات تبرز جوانب من عمارة المسجد وتطوره. ومن خلال هذه المعروضات، يدرك الزائر حجم الجهود التي بذلت لتوسعة المسجد وتطوير مرافق، ونفذت المشروعات وفق خطط دقيقة تراعي سلامة المصلين وراحتهم. ويجسد المتحف عناية المملكة بالمسجد النبوي الشريف وحرصها على توفير أفضل الخدمات لزواره، كما يسهم في تعريف الأجيال بهذا المعلم الإسلامي العظيم وتعزيز اعتزازهم بوطنهم.',
       t: {
         en: 'The Prophet’s Mosque Architecture Museum is one of the cultural destinations that introduce visitors to the history of the Prophet’s Mosque and the stages of its expansion through the ages. The museum holds historical photographs, models and artifacts that highlight aspects of the mosque’s architecture and its development. Through these exhibits, the visitor realizes the scale of the efforts made to expand the mosque and develop its facilities, and the projects were carried out according to precise plans that take into account the safety and comfort of worshippers. The museum embodies the Kingdom’s care for the Noble Prophet’s Mosque and its keenness to provide the best services to its visitors, and it also helps introduce generations to this great Islamic landmark and strengthen their pride in their homeland.',
