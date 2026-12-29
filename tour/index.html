@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جولة في متحف عمارة المسجد النبوي</title>
+<link rel="icon" type="image/png" href="../assets/brand/favicon.png">
+<meta name="theme-color" content="#0e1210">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tour.css?v=20261229a">
+</head>
+<body>
+  <canvas id="view" tabindex="0" aria-label="مشهد المتحف: اسحب للالتفات"></canvas>
+  <div id="shade" aria-hidden="true"></div>
+
+  <button id="go" type="button" hidden>
+    <span class="pad"><svg viewBox="0 0 120 64"><path d="M60 4 114 46 100 58 60 28 20 58 6 46z"/></svg><svg viewBox="0 0 120 64"><path d="M60 4 114 46 100 58 60 28 20 58 6 46z"/></svg></span>
+    <span class="tag" id="goText"></span>
+  </button>
+  <button id="turn" type="button" class="glass" hidden><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span></span></button>
+
+  <header id="top" hidden>
+    <div id="place" class="glass"><small id="hall"></small><b id="name"></b></div>
+    <div id="tools" class="glass">
+      <button id="listBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+      <button id="homeBtn" type="button"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V8h3.6"/></svg></button>
+      <button id="fsBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <select id="langBtn"></select>
+      <a class="exit" href="../#/tour"><svg viewBox="0 0 24 24"><path d="M10 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h4M15 8l4 4-4 4M19 12H9.5"/></svg></a>
+    </div>
+  </header>
+
+  <nav id="bar" class="glass" hidden>
+    <button id="back" type="button"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span></span></button>
+    <button id="play" type="button"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    <span id="count"></span>
+    <button id="next" type="button"><span></span><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <i id="done"></i>
+  </nav>
+
+  <aside id="list" class="glass" hidden><div id="listHead"><b></b><button id="listClose" type="button"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="stops"></div></aside>
+
+  <section id="intro">
+    <div id="introTop"><a class="exit glass" href="../#/tour"><svg viewBox="0 0 24 24"><path d="M10 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h4M15 8l4 4-4 4M19 12H9.5"/></svg><span></span></a><select id="introLang" class="glass"></select></div>
+    <div>
+      <h1></h1><p></p>
+      <button id="start" type="button" disabled></button>
+      <small></small>
+    </div>
+  </section>
+  <section id="end" hidden><div class="glass"><h2></h2><p></p><button id="again" type="button"></button><button id="stay" type="button"></button><a class="exit" href="../#/tour"><span></span></a></div></section>
+
+  <script src="stops.js?v=20261229a"></script>
+  <script src="tour.js?v=20261229a"></script>
+</body>
+</html>

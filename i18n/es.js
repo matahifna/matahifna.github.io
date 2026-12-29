@@ -19,11 +19,11 @@ window.I18N.es = {
   scrollAria: 'Desplazarse hacia abajo',
   backTop: 'Volver arriba',
 
-  s_home: 'Inicio', s_map: 'Mapa interactivo', s_tickets: "Reserva de entradas", s_live: 'Cámara en directo',
+  s_home: 'Inicio', s_map: 'Mapa interactivo', s_tickets: "Reserva de entradas", s_tour: 'Recorrido virtual',
   s_story: 'La historia de la iniciativa', d_story: 'Cómo empezó la idea', aGoStory: 'Leer la historia',
   aStory: 'La iniciativa nació de una práctica de lectura que un profesor de lengua árabe aplica con sus alumnos; la idea del profesor y la creatividad de los alumnos la convirtieron en «Nuestros museos hablan de nuestra identidad». El relato completo está en la sección «La historia de la iniciativa».',
   s_quiz: 'Reto de lectura', s_thanks: 'Agradecimientos', s_sources: 'Fuentes y referencias',
-  d_home: 'La iniciativa y sus objetivos', d_map: 'Los museos de Medina en el mapa', d_tickets: "Enlaces oficiales de reserva de los museos", d_live: 'Emisión de una fuente autorizada',
+  d_home: 'La iniciativa y sus objetivos', d_map: 'Los museos de Medina en el mapa', d_tickets: "Enlaces oficiales de reserva de los museos", d_tour: 'Camina por el museo con flechas',
   d_quiz: 'Lee en voz alta y gana medallas', d_thanks: 'Todos los que contribuyeron', d_sources: 'Referencias de la información',
 
   heroEyebrow: 'Iniciativa cultural · Museos de Medina',
@@ -114,7 +114,7 @@ window.I18N.es = {
   aMuseumsMore: "Elige un museo para ver su descripción, su horario y el precio de la entrada.",
   aMapHow: "Abre el mapa interactivo desde la página de inicio o el menú de secciones. Toca un marcador, o elige un museo en la lista «Museos en el mapa», para abrir su ficha: descripción, horario, precio de la entrada, vídeo de presentación en tu idioma y botón de Google Maps. Acerca o aleja con los botones o la rueda del ratón, y arrastra el mapa para moverte.",
   aVideos: "La película de presentación de cada museo está en seis idiomas dentro de su ficha en el mapa interactivo, y se muestra automáticamente en tu idioma.",
-  aLive: 'La sección de Cámara en directo está en desarrollo. Solo mostrará una emisión de una fuente real y autorizada.',
+  aLive: 'La sección Recorrido virtual te permite caminar por el museo con flechas, de principio a fin, en vistas reales tomadas de grabaciones del museo. No es una emisión en directo. Disponible ahora: el Museo de la Arquitectura de la Mezquita del Profeta. Los recorridos de los demás museos abrirán pronto.', aGoTour: 'Abrir el recorrido virtual',
   aQuiz: 'El Reto de lectura tiene seis etapas: lee en voz alta textos sobre los museos de Medina en el idioma que elijas, obtén una puntuación y reúne puntos e insignias. Al completar las seis etapas se emite un certificado a tu nombre. Ábrelo desde el menú de secciones.',
   aThanks: 'La sección de Agradecimientos cierra la iniciativa: reúne la carta de agradecimiento, la tarjeta del supervisor, el equipo y quienes apoyaron el trabajo.', aGoThanks: 'Abrir Agradecimientos',
   aSources: 'La sección Fuentes y referencias documenta el origen de nuestro contenido: la fuente textual y digital oficial de cada museo, los canales de vídeo de los que extrajimos el material visual, y la observación directa y la visita de campo.', aGoSources: 'Abrir Fuentes y referencias',

@@ -19,11 +19,11 @@ window.I18N.fr = {
   scrollAria: 'Faire défiler vers le bas',
   backTop: 'Retour en haut',
 
-  s_home: 'Accueil', s_map: 'Carte interactive', s_tickets: "Réservation", s_live: 'Caméra en direct',
+  s_home: 'Accueil', s_map: 'Carte interactive', s_tickets: "Réservation", s_tour: 'Visite virtuelle',
   s_story: 'L’histoire de l’initiative', d_story: 'Comment l’idée est née', aGoStory: 'Lire l’histoire',
   aStory: 'L’initiative est née d’une pratique de lecture qu’un professeur d’arabe applique avec ses élèves ; l’idée du professeur et la créativité des élèves en ont fait « Nos musées racontent notre identité ». Le récit complet se trouve dans la section « L’histoire de l’initiative ».',
   s_quiz: 'Défi de lecture', s_thanks: 'Remerciements', s_sources: 'Sources et références',
-  d_home: 'L’initiative et ses objectifs', d_map: 'Les musées de Médine sur la carte', d_tickets: "Liens de réservation officiels des musées", d_live: 'Un flux d’une source autorisée',
+  d_home: 'L’initiative et ses objectifs', d_map: 'Les musées de Médine sur la carte', d_tickets: "Liens de réservation officiels des musées", d_tour: 'Parcourez le musée avec des flèches',
   d_quiz: 'Lisez à voix haute, gagnez des médailles', d_thanks: 'Tous ceux qui ont contribué', d_sources: 'Références de nos informations',
 
   heroEyebrow: 'Initiative culturelle · Musées de Médine',
@@ -114,7 +114,7 @@ window.I18N.fr = {
   aMuseumsMore: "Choisissez un musée pour voir sa description, ses horaires et le prix du billet.",
   aMapHow: "Ouvrez la carte interactive depuis la page d’accueil ou le menu des sections. Touchez un repère, ou choisissez un musée dans la liste « Les musées sur la carte », pour ouvrir sa fiche : description, horaires, prix du billet, vidéo de présentation dans votre langue et bouton Google Maps. Zoomez avec les boutons ou la molette, et faites glisser la carte pour vous déplacer.",
   aVideos: "Le film de présentation de chaque musée existe en six langues dans la fiche du musée sur la carte interactive, et s’affiche automatiquement dans votre langue.",
-  aLive: 'La section Caméra en direct est en cours de développement. Elle ne diffusera qu’un flux provenant d’une source réelle et autorisée.',
+  aLive: 'La section Visite virtuelle vous fait parcourir le musée avec des flèches, du début à la fin, dans des vues réelles tirées d’images filmées sur place. Ce n’est pas une diffusion en direct. Disponible maintenant : le Musée de l’architecture de la Mosquée du Prophète. Les visites des autres musées ouvriront bientôt.', aGoTour: 'Ouvrir la visite virtuelle',
   aQuiz: 'Le Défi de lecture compte six étapes : lisez à voix haute des textes sur les musées de Médine dans la langue de votre choix, obtenez une note et gagnez points et médailles. Après les six étapes, un certificat est délivré à votre nom. Ouvrez-le depuis le menu des sections.',
   aThanks: 'La section Remerciements clôt l’initiative : elle réunit la lettre de remerciements, la carte du superviseur, l’équipe et celles et ceux qui ont soutenu le travail.', aGoThanks: 'Ouvrir les Remerciements',
   aSources: 'La section Sources et références indique l’origine de notre contenu : la source textuelle et numérique officielle de chaque musée, les chaînes vidéo dont nous avons tiré les supports visuels, ainsi que l’observation directe et la visite de terrain.', aGoSources: 'Ouvrir Sources et références',

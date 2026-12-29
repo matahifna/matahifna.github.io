@@ -1,0 +1,49 @@
+/* =========================================================
+   «الجولة الافتراضية» — one museum open to walk in, five opening soon
+   ========================================================= */
+.vt { padding: clamp(36px, 5vw, 64px) 0 clamp(70px, 9vw, 120px); }
+.vt-head { max-width: 760px; margin: 0 auto clamp(24px, 3vw, 38px); text-align: center; }
+.vt-head .eyebrow { justify-content: center; }
+.vt-title { margin: 6px 0 12px; font-weight: 700; color: var(--ink); font-size: clamp(2rem, 1.3rem + 2.8vw, 3.3rem); line-height: var(--lh-head); }
+.vt-lead { margin: 0; color: var(--ink-soft); font-size: clamp(1rem, .95rem + .3vw, 1.15rem); text-wrap: balance; }
+
+.vt-open {
+  position: relative; display: flex; align-items: flex-end; min-height: clamp(400px, calc(100svh - 385px), 600px); overflow: hidden; isolation: isolate;
+  border-radius: var(--radius-lg); color: #fff8ea; text-decoration: none; box-shadow: var(--shadow-lg);
+}
+.vt-open img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 1.2s var(--ease); }
+.vt-open::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(8, 20, 14, .94) 8%, rgba(8, 20, 14, .62) 45%, rgba(8, 20, 14, .06) 78%); }
+.vt-open:hover img { transform: scale(1.04); }
+.vt-open:focus-visible { outline: 3px solid var(--gold-fill); outline-offset: 4px; }
+.vt-open__text { display: grid; justify-items: start; gap: 10px; padding: clamp(22px, 4vw, 44px); max-width: 720px; }
+.vt-open__text strong { font-size: clamp(1.55rem, 1.1rem + 2vw, 2.5rem); line-height: var(--lh-head); font-weight: 700; }
+.vt-desc { color: rgba(255, 248, 234, .86); font-size: 1.02rem; }
+.vt-now { padding: 5px 14px; border-radius: 999px; font-size: .88rem; font-weight: 700; background: var(--green-500); color: #fff; }
+.vt-start { margin-top: 8px; }
+.vt-arrows { position: absolute; inset-inline-end: clamp(24px, 7vw, 90px); bottom: clamp(40px, 6vw, 80px); perspective: 300px; pointer-events: none; }
+.vt-arrows svg { display: block; width: clamp(90px, 11vw, 140px); fill: #fff; transform: rotateX(42deg); filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .5)); }
+
+.vt-next { margin: clamp(38px, 5vw, 60px) 0 18px; font-size: 1.5rem; line-height: var(--lh-head); color: var(--ink); }
+.vt-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 20px); }
+.vt-soon { position: relative; grid-column: span 2; min-height: 230px; display: flex; align-items: flex-end; overflow: hidden; isolation: isolate; border-radius: var(--radius); background: #14211d; color: #fff8ea; }
+.vt-soon:nth-child(n + 4) { grid-column: span 3; }
+.vt-soon img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: grayscale(.45); }
+.vt-soon::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(10, 18, 14, .95) 12%, rgba(10, 18, 14, .4) 60%, rgba(10, 18, 14, .12)); }
+.vt-soon__text { display: grid; justify-items: start; gap: 10px; padding: 18px; }
+.vt-soon strong { font-size: 1.12rem; line-height: 1.45; }
+.vt-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 11px; border-radius: 999px; font-size: .88rem; font-weight: 700; background: var(--gold-400); color: #1c1a16; }
+.vt-badge svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vt-note { margin: 26px 0 0; color: var(--ink-mute); font-size: .93rem; text-align: center; }
+
+@media (max-width: 860px) {
+  .vt-soon, .vt-soon:nth-child(n + 4) { grid-column: span 3; }
+  .vt-soon:last-child { grid-column: span 6; }
+}
+@media (max-width: 560px) {
+  .vt-soon, .vt-soon:nth-child(n + 4) { grid-column: span 6; min-height: 176px; }
+  .vt-open { min-height: 500px; }
+  .vt-open__text { width: 100%; }
+  .vt-start { justify-self: stretch; }
+  .vt-arrows { bottom: auto; top: 128px; inset-inline: 0; display: grid; justify-items: center; }
+}
+@media (prefers-reduced-motion: reduce) { .vt-open img { transition: none; } }

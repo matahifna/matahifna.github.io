@@ -55,7 +55,7 @@
     museums: ['المتاحف', 'متاحف', 'متحف', 'كم متحف', 'museum', 'musee', 'museo', 'عجائب گھر', 'میوزیم', '博物馆'],
     map: ['الخريطه', 'خريطه', 'الخارطه', 'كيف استخدم', 'كيف اتنقل', 'طريقه الاستخدام', 'map', 'navigate', 'how to use', 'how do i use', 'carte', 'utiliser', 'mapa', 'usar', 'نقشہ', 'نقشے', 'استعمال', '地图', '怎么用', '如何使用'],
     videos: ['فيديو', 'الفيديوهات', 'فيديوهات', 'افلام', 'فلم', 'مقطع', 'video', 'film', 'watch', 'pelicula', 'ویڈیو', 'فلم', '视频', '影片'],
-    live: ['الكاميرا', 'كاميرا', 'بث مباشر', 'البث', 'مباشر', 'camera', 'live', 'stream', 'camara', 'en direct', 'directo', 'کیمرا', 'براہ راست', '摄像', '直播', '实时'],
+    live: ['جوله افتراضيه', 'الجوله الافتراضيه', 'الجوله', 'جوله', 'اتجول', 'تجول', 'امشي داخل', 'virtual tour', 'tour', 'walk inside', 'visite virtuelle', 'recorrido virtual', 'ورچوئل', '虚拟', '游览', 'الكاميرا', 'كاميرا', 'بث مباشر', 'البث', 'مباشر', 'camera', 'live', 'stream', 'camara', 'en direct', 'directo', 'کیمرا', 'براہ راست', '摄像', '直播', '实时'],
     quiz: ['تحدي القراءه', 'تحدي', 'القراءه', 'اقرا', 'المسابقه التفاعليه', 'مسابقه', 'اختبار', 'reading challenge', 'challenge', 'défi', 'reto', 'چیلنج', '朗读', '挑战', 'الاسئله', 'نقاط', 'اوسمه', 'وسام', 'لعبه', 'quiz', 'game', 'points', 'badges', 'jeu', 'juego', 'puntos', 'insignias', 'کوئز', 'کھیل', '测验', '游戏', '积分', '徽章', '互动竞赛'],
     thanks: ['الشكر والتقدير', 'شكر وتقدير', 'acknowledg', 'credits', 'remerciements', 'agradecimientos', 'شکریہ و اعتراف', '致谢'],
     sources: ['المصادر', 'مصادر', 'مراجع', 'مصدر', 'source', 'reference', 'fuentes', 'referencias', 'ماخذ', 'حوالہ', '来源', '参考'],
@@ -406,7 +406,7 @@
       }
       case 'map': out.paras.push(t('aMapHow')); out.actions.push({ label: t('aGoMap'), go: '#/map' }); break;
       case 'videos': out.paras.push(t('aVideos')); out.actions.push({ label: t('aGoMap'), go: '#/map' }); break;
-      case 'live': out.paras.push(t('aLive')); break;
+      case 'live': out.paras.push(t('aLive')); out.actions.push({ label: t('aGoTour'), go: '#/tour' }); break;
       case 'quiz': out.paras.push(t('aQuiz')); out.actions.push({ label: t('s_quiz'), go: '#/quiz' }); break;
       case 'story': out.paras.push(t('aStory')); out.actions.push({ label: t('aGoStory'), go: '#/story' }); break;
       case 'thanks': out.paras.push(t('aThanks')); out.actions.push({ label: t('aGoThanks'), go: '#/thanks' }); break;

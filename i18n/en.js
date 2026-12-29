@@ -19,11 +19,11 @@ window.I18N.en = {
   scrollAria: 'Scroll down',
   backTop: 'Back to top',
 
-  s_home: 'Home', s_map: 'Interactive Map', s_tickets: "Ticket Booking", s_live: 'Live Camera',
+  s_home: 'Home', s_map: 'Interactive Map', s_tickets: "Ticket Booking", s_tour: 'Virtual Tour',
   s_story: 'The Initiative’s Story', d_story: 'How the idea began', aGoStory: 'Read the story',
   aStory: 'The initiative began as a reading practice an Arabic language teacher follows with the students, then grew through the teacher’s idea and the students’ creativity into “Our Museums Speak Our Identity”. The full story is in “The Initiative’s Story” section.',
   s_quiz: 'Reading Challenge', s_thanks: 'Acknowledgements', s_sources: 'Sources & References',
-  d_home: 'The initiative and its goals', d_map: 'Madinah’s museums on the map', d_tickets: "The museums’ official booking links", d_live: 'A feed from an authorised source',
+  d_home: 'The initiative and its goals', d_map: 'Madinah’s museums on the map', d_tickets: "The museums’ official booking links", d_tour: 'Walk inside the museum with arrows',
   d_quiz: 'Read aloud and earn badges', d_thanks: 'Everyone who contributed', d_sources: 'References for our information',
 
   heroEyebrow: 'A cultural initiative · Museums of Al-Madinah Al-Munawwarah',
@@ -114,7 +114,7 @@ window.I18N.en = {
   aMuseumsMore: "Choose a museum to see its description, opening hours and ticket price.",
   aMapHow: "Open the interactive map from the home page or the sections menu. Tap any pin, or choose a museum from the “Museums on the map” list, to open its card: description, opening hours, ticket price, the introductory video in your language and a Google Maps button. Zoom with the buttons or the mouse wheel, and drag the map to move around.",
   aVideos: "Each museum’s short film is available in six languages inside the museum’s card on the interactive map, and plays in your language automatically.",
-  aLive: 'The Live Camera section is under development. It will only show a feed from a real, authorised source.',
+  aLive: 'The Virtual Tour section lets you walk through the museum with arrows, from start to end, in real views taken from footage of the museum. It is not a live broadcast. Available now: the Prophet’s Mosque Architecture Museum. Tours of the other museums will open soon.', aGoTour: 'Open the virtual tour',
   aQuiz: 'The Reading Challenge has six stages: read texts about Madinah’s museums aloud in the language you choose, get your reading scored, and collect points and badges. Once you complete all six stages, a certificate is issued in your name. Open it from the sections menu.',
   aThanks: 'The Thanks & Acknowledgements section closes the initiative: it holds the letter of thanks, the supervisor’s card, the team and those who supported the work.', aGoThanks: 'Open Thanks & Acknowledgements',
   aSources: 'The Sources & References section documents where our content comes from: the official textual and digital source for each museum, the video channels we drew visual material from, and our live observation and field visits.', aGoSources: 'Open Sources & References',

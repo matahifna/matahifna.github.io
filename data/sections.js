@@ -6,7 +6,7 @@ window.SECTIONS = [
   { id: 'story',   icon: 'story',  status: 'ready' },
   { id: 'map',     icon: 'map',    status: 'ready' },
   { id: 'tickets', icon: 'ticket', status: 'ready' },
-  { id: 'live',    icon: 'camera', status: 'soon' },
+  { id: 'tour',    icon: 'compass', status: 'ready' },
   { id: 'quiz',    icon: 'trophy', status: 'ready' },
   { id: 'thanks',  icon: 'heart',  status: 'ready' },
   { id: 'sources', icon: 'book',   status: 'ready' }

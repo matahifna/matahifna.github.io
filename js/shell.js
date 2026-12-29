@@ -15,7 +15,7 @@
     story: '<path d="M7 4.5h11a2 2 0 0 1 2 2v1.6h-4"/><path d="M16 17V6.5a2 2 0 0 1 2-2M7 4.5a2 2 0 0 0-2 2V16"/><path d="M3.5 16.5h10V18a2 2 0 0 0 2.5 1.5V17M3.5 16.5V18a2 2 0 0 0 2 2H14"/><path d="M8 8.5h5M8 12h5"/>',
     map: '<path d="M9 4.5 3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8z"/><path d="M9 4.5v12.7M15 6.8v12.7"/>',
     ticket: '<path d="M4 8a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
-    camera: '<path d="M3.5 8.5a2 2 0 0 1 2-2h1.8l1.4-2h6.6l1.4 2h1.8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.4"/>',
+    compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
     trophy: '<path d="M8 4.5h8v4.8a4 4 0 0 1-8 0z"/><path d="M8 6.5H5.2a2.6 2.6 0 0 0 2.9 3.3M16 6.5h2.8a2.6 2.6 0 0 1-2.9 3.3"/><path d="M12 13.3v3.2M8.8 19.5h6.4M9.8 16.5h4.4v3H9.8z"/>',
     heart: '<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>',
     book: '<path d="M4.5 5.5c2.6-.9 5.1-.6 7.5 1v13c-2.4-1.6-4.9-1.9-7.5-1z"/><path d="M19.5 5.5c-2.6-.9-5.1-.6-7.5 1v13c2.4-1.6 4.9-1.9 7.5-1z"/>'
@@ -163,10 +163,11 @@
     let h = (hash || '').replace(/^#/, '');
     // links from the first version of the site
     // old #booking links open the ticket-booking section (official links), old #journey opens the map
-    const legacy = { '': '/', home: '/', map: '/map', booking: '/tickets', tickets: '/tickets', journey: '/map', about: '/home/about' };
+    const legacy = { '': '/', home: '/', map: '/map', booking: '/tickets', tickets: '/tickets', journey: '/map', about: '/home/about', live: '/tour', tour: '/tour' };
     if (!h.startsWith('/')) h = legacy[h] !== undefined ? legacy[h] : '/';
     if (/^\/map\/booking\b/.test(h)) h = '/tickets';
     if (/^\/map\/journey\b/.test(h)) h = '/map';
+    if (/^\/live\b/.test(h)) h = '/tour';   // the planned «live camera» section became the virtual tour
     const [view, anchor] = h.split('/').filter(Boolean);
     return { view: view || 'home', anchor: anchor || null };
   }
