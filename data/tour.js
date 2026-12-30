@@ -4,7 +4,7 @@ window.TOURS = {
   items: [
     { museum: 'nabawi-architecture', url: 'tour/', cover: 'tour/cover.jpg' },
     { museum: 'khair-al-khalq', cover: 'videos/khair-al-khalq/poster.jpg' },
-    { museum: 'qissat-al-khalq', cover: 'videos/qissat-al-khalq/poster.jpg' },
+    { museum: 'qissat-al-khalq', cover: 'videos/qissat-al-khalq/poster.jpg?r=2' },
     { museum: 'arabic-calligraphy', cover: 'videos/arabic-calligraphy/poster.jpg' },
     { museum: 'hejaz-railway', cover: 'videos/hejaz-railway/poster.jpg' },
     { museum: 'international-seerah', cover: 'videos/international-seerah/poster.jpg' }

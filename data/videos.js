@@ -19,7 +19,7 @@
   window.MUSEUM_VIDEOS = {
     'khair-al-khalq':       all('khair-al-khalq', 2),
     'nabawi-architecture':  all('nabawi-architecture', 3),
-    'qissat-al-khalq':      all('qissat-al-khalq'),
+    'qissat-al-khalq':      all('qissat-al-khalq', 2),
     'arabic-calligraphy':   all('arabic-calligraphy', 2),
     'hejaz-railway':        all('hejaz-railway', 2),
     'international-seerah': all('international-seerah', 2)
